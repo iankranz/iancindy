@@ -364,10 +364,10 @@ export default function Home() {
             </p>
             <h3 className={styles.cardSubheading}>Revisit our past cards</h3>
             <p>
-              <a href="https://592manhattan.com/" className={styles.xmasLink}>2024&apos;s card</a>
+              <a href="/2024" className={styles.xmasLink}>2024&apos;s card</a>
             </p>
             <p>
-              <a href="https://592manhattan.com/holiday2023" className={styles.xmasLink}>2023&apos;s card</a>
+              <a href="/2023" className={styles.xmasLink}>2023&apos;s card</a>
             </p>
           </div>
         </div>

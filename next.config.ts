@@ -3,6 +3,14 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   /* config options here */
   reactCompiler: true,
+  // Past cards (2023, 2024) are static HTML sites archived in public/<year>/.
+  // Next serves public/ files only by exact path, so map the clean URLs to them.
+  async rewrites() {
+    return ["2023", "2024"].flatMap((year) => [
+      { source: `/${year}`, destination: `/${year}/index.html` },
+      { source: `/${year}/cindy`, destination: `/${year}/cindy/index.html` },
+    ]);
+  },
   // /cindy2025 moved to /2025/cindy; keep the old (already shared) URL working.
   async redirects() {
     return [{ source: "/cindy2025", destination: "/2025/cindy", permanent: true }];
