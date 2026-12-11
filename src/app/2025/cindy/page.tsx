@@ -4,8 +4,8 @@ import { useRouter } from "next/navigation"
 import Image from "next/image"
 import Link from "next/link"
 import styles from "./page.module.css"
-import ImageGallery, { GalleryImage } from "../components/ImageGallery"
-import FloatingButtons from "../components/FloatingButtons"
+import ImageGallery, { GalleryImage } from "../../components/ImageGallery"
+import FloatingButtons from "../../components/FloatingButtons"
 
 declare global {
   interface Window {

@@ -357,7 +357,7 @@ export default function Home() {
           <h2 className={styles.cardHeading}>More content</h2>
           <div className={styles.cardBody}>
             <p>
-              <a href="/cindy2025" className={styles.xmasLink}>Cindy&apos;s addendum</a>
+              <a href="/2025/cindy" className={styles.xmasLink}>Cindy&apos;s addendum</a>
             </p>
             <p>
               <a href="https://substack.com/@iankranz" className={styles.xmasLink}>Ian&apos;s newsletter</a>

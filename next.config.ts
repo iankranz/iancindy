@@ -11,6 +11,10 @@ const nextConfig: NextConfig = {
       { source: `/${year}/cindy`, destination: `/${year}/cindy/index.html` },
     ]);
   },
+  // /cindy2025 moved to /2025/cindy; keep the old (already shared) URL working.
+  async redirects() {
+    return [{ source: "/cindy2025", destination: "/2025/cindy", permanent: true }];
+  },
   webpack: (config, { isServer }) => {
     // Handle face-api.js and TensorFlow.js for client-side only
     if (!isServer) {
