@@ -1,6 +1,5 @@
 import type { Metadata } from "next"
 import localFont from "next/font/local"
-import Script from "next/script"
 import "./globals.css"
 
 // Loading custom fonts from public/fonts
@@ -90,7 +89,6 @@ export default function RootLayout({
       </head>
       <body className={`${centuryFont.variable} ${lithosBlackFont.variable}`}>
         {children}
-        <Script src="/year-nav.js" strategy="afterInteractive" />
       </body>
     </html>
   )
