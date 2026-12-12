@@ -1,0 +1,42 @@
+.page {
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.title {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 2vmin, 24px);
+  padding: clamp(8px, 2vmin, 24px);
+  pointer-events: none;
+  font-weight: 900;
+  font-stretch: 150%;
+  fill: #e3170a;
+}
+
+.word {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow: visible;
+}
+
+/* Phones: full-height letters are too stretched to read, so keep the words
+   chunky and sit them at the bottom, clear of the pause button */
+@media (max-aspect-ratio: 7/10) {
+  .title {
+    justify-content: flex-end;
+    padding-bottom: 88px;
+    font-stretch: 75%;
+  }
+
+  .word {
+    flex: none;
+    height: 42vw;
+  }
+}
