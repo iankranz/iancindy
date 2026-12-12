@@ -205,7 +205,7 @@ export default function Home() {
           <h2 className={styles.cardHeading}>Hello and welcome!</h2>
           <div className={styles.cardBody}>
             <p>
-              Hope your holiday season is going well. To kick things off, you might remember that we have a habit of trying to make our cards interactive. This year, you can be part of the card. Ever wonder what it&apos;s like to be Kevin McCallister? Snap a pic and send us the result! :)
+              Hope your holiday season is going well. To kick things off, you might remember that we have a habit of trying to make our cards interactive. This year, you can be part of the card. Ever wonder what it’s like to be Kevin McCallister? Snap a pic and send us the result! :)
             </p>
             <button
               className={styles.btnPrimary}
@@ -220,10 +220,10 @@ export default function Home() {
           <h2 className={styles.cardHeading}>About the card</h2>
           <div className={styles.cardBody}>
             <p>
-              This year was quite a rush, and this card is no different. A few outfit tests and a speedy photoshoot later, we&apos;ve become the Home Alone villains, the Wet Bandits. We put the movie on the TV, enlisted our friend Robert to help us snap some pics, and voila!
+              This year was quite a rush, and this card is no different. A few outfit tests and a speedy photoshoot later, we’ve become the Home Alone villains, the Wet Bandits. We put the movie on the TV, enlisted our friend Robert to help us snap some pics, and voila!
             </p>
             <p>
-              (We&apos;re basically taking for granted that pretty much everyone has seen this movie. Due to repeated viewings, this movie is practically baked into Ian&apos;s memory. But if you&apos;re not as familiar, when Kevin, the kid pictured above, is accidentally left behind while his family goes on vacation, he&apos;s left to his own devices to prevent us from robbing his house.)
+              (We’re basically taking for granted that pretty much everyone has seen this movie. Due to repeated viewings, this movie is practically baked into Ian’s memory. But if you’re not as familiar, when Kevin, the kid pictured above, is accidentally left behind while his family goes on vacation, he’s left to his own devices to prevent us from robbing his house.)
             </p>
 
           <div className={styles.cardImages}>
@@ -240,7 +240,7 @@ export default function Home() {
           )}
 
             <p>
-              Some of you fans might also know that Home Alone 2 takes place in New York City. We know, we know. We live in NYC, we should have done Home Alone 2... but you&apos;ll just have to wait for the sequel.
+              Some of you fans might also know that Home Alone 2 takes place in New York City. We know, we know. We live in NYC, we should have done Home Alone 2... but you’ll just have to wait for the sequel.
             </p>
             
           </div>
@@ -250,7 +250,7 @@ export default function Home() {
           <h2 className={styles.cardHeading}>Recapping our 2025</h2>
           <div className={styles.cardBody}>
             <p>
-              The year 2025 is reaching its conclusion, and many people (you included) are wondering what the year held for Ian and Cindy. You&apos;ve come to the right place. Buckle up, and let us take you on a brief sleigh ride through our year, and let our annual highlights be your warm hearth on this cold winter night.
+              The year 2025 is reaching its conclusion, and many people (you included) are wondering what the year held for Ian and Cindy. You’ve come to the right place. Buckle up, and let us take you on a brief sleigh ride through our year, and let our annual highlights be your warm hearth on this cold winter night.
             </p>
             
             <h3 className={styles.cardSubheading}>First up: travel</h3>
@@ -269,7 +269,7 @@ export default function Home() {
             </div>
 
             <p>
-              We had a lot of firsts this year. It was Ian&apos;s first time visiting Europe and Asia. We went to London and Paris with Nikhil (and met up with many friends in the process). And our Taipei and Hong Kong trips were with our friends Annie and Zac. Cindy tried skiing for the first time and got to experience some sick slopes in Vermont.
+              We had a lot of firsts this year. It was Ian’s first time visiting Europe and Asia. We went to London and Paris with Nikhil (and met up with many friends in the process). And our Taipei and Hong Kong trips were with our friends Annie and Zac. Cindy tried skiing for the first time and got to experience some sick slopes in Vermont.
             </p>
 
             {/* Travel Gallery - replace with your actual images */}
@@ -280,7 +280,7 @@ export default function Home() {
             )}
 
             <p>
-              We&apos;re getting to the age where our friends are getting married left and right, so we traveled a bit for weddings. This year, our friends&apos; weddings brought us to Oregon, Long Island, and Pennsylvania. And Cindy traveled to her mom&apos;s hometown of Taiyuan in China for her cousin&apos;s!
+              We’re getting to the age where our friends are getting married left and right, so we traveled a bit for weddings. This year, our friends’ weddings brought us to Oregon, Long Island, and Pennsylvania. And Cindy traveled to her mom’s hometown of Taiyuan in China for her cousin’s!
             </p>
 
             {/* Weddings Gallery - replace with your actual images */}
@@ -303,7 +303,7 @@ export default function Home() {
 
             <h3 className={styles.cardSubheading}>Big moves</h3>
             <p>
-              We moved apartments this year! Our new place is about three quarters of a mile south of our last one. Technically it&apos;s a different neighborhood—we went from Greenpoint to Williamsburg.
+              We moved apartments this year! Our new place is about three quarters of a mile south of our last one. Technically it’s a different neighborhood—we went from Greenpoint to Williamsburg.
             </p>
             <p>
               The move went (mostly) smoothly; we hired movers for most of our stuff and carted the rest in a wagon door-to-door.
@@ -325,10 +325,10 @@ export default function Home() {
               In between traveling and moving, we still managed to take advantage of many things the city has to offer.
             </p>
             <p>
-              We&apos;re lucky to have so many friends nearby (and visiting). A lot of our weekends and nights were spent exploring the local cuisine, going to concerts and shows, and at many a party.
+              We’re lucky to have so many friends nearby (and visiting). A lot of our weekends and nights were spent exploring the local cuisine, going to concerts and shows, and at many a party.
             </p>
             <p>
-              For sport, we began playing softball in a rec league. Our team hasn&apos;t won anything yet, but next season it&apos;ll be totally different, we swear.
+              For sport, we began playing softball in a rec league. Our team hasn’t won anything yet, but next season it’ll be totally different, we swear.
             </p>
 
             {/* NYC Gallery - replace with your actual images */}
@@ -340,7 +340,7 @@ export default function Home() {
 
             <h3 className={styles.cardSubheading}>Fin</h3>
             <p>
-              We&apos;re enjoying the company of Ian&apos;s family and the calm of the Chicago suburbs before 2026 officially gets moving. Thank you for reading, and we hope your holidays are swell! Goodbye 2025!
+              We’re enjoying the company of Ian’s family and the calm of the Chicago suburbs before 2026 officially gets moving. Thank you for reading, and we hope your holidays are swell! Goodbye 2025!
             </p>
             {/* <p>
               P.S. Here are some bonus pics with no context:
@@ -357,17 +357,17 @@ export default function Home() {
           <h2 className={styles.cardHeading}>More content</h2>
           <div className={styles.cardBody}>
             <p>
-              <a href="/2025/cindy" className={styles.xmasLink}>Cindy&apos;s addendum</a>
+              <a href="/2025/cindy" className={styles.xmasLink}>Cindy’s addendum</a>
             </p>
             <p>
-              <a href="https://substack.com/@iankranz" className={styles.xmasLink}>Ian&apos;s newsletter</a>
+              <a href="https://substack.com/@iankranz" className={styles.xmasLink}>Ian’s newsletter</a>
             </p>
             <h3 className={styles.cardSubheading}>Revisit our past cards</h3>
             <p>
-              <a href="/2024" className={styles.xmasLink}>2024&apos;s card</a>
+              <a href="/2024" className={styles.xmasLink}>2024’s card</a>
             </p>
             <p>
-              <a href="/2023" className={styles.xmasLink}>2023&apos;s card</a>
+              <a href="/2023" className={styles.xmasLink}>2023’s card</a>
             </p>
           </div>
         </div>

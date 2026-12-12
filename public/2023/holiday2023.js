@@ -58,7 +58,7 @@ async function submitComment(e) {
     return
   }
   if (!message) {
-    alert("Hold your horses, partner! You can't submit a blank comment!")
+    alert("Hold your horses, partner! You can’t submit a blank comment!")
     return
   }
   const bodyString = JSON.stringify({ name, message })
