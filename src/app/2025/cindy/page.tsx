@@ -4,8 +4,8 @@ import { useRouter } from "next/navigation"
 import Image from "next/image"
 import Link from "next/link"
 import styles from "./page.module.css"
-import ImageGallery, { GalleryImage } from "../components/ImageGallery"
-import FloatingButtons from "../components/FloatingButtons"
+import ImageGallery, { GalleryImage } from "../../components/ImageGallery"
+import FloatingButtons from "../../components/FloatingButtons"
 
 declare global {
   interface Window {
@@ -84,7 +84,7 @@ export default function Cindy2025() {
   return (
     <div className={styles.page}>
       <FloatingButtons 
-        onCameraClick={() => router.push('/')}
+        onCameraClick={() => router.push('/2025')}
         onSnowflakeClick={snowSome}
       />
       <div className={styles.container}>
@@ -247,8 +247,8 @@ export default function Cindy2025() {
         </div>
 
         <div className={styles.backLink}>
-          <Link href="/" className={styles.xmasLink}>
-            ← Back to main page
+          <Link href="/2025" className={styles.xmasLink}>
+            ← Back to the 2025 card
           </Link>
         </div>
       </div>
