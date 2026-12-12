@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import styles from '../page.module.css'
+import styles from '../2025/page.module.css'
 
 interface CountUpStatProps {
   value: string // e.g., "20+", "8", "5"

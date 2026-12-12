@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import Image from "next/image"
-import styles from "../page.module.css"
+import styles from "../2025/page.module.css"
 
 interface WindowFrameProps {
   scrollY?: number
