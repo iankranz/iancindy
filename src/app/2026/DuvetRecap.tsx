@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { BED_HEIGHT, CHAPTERS, DECOR, type BedObject, type Chapter } from './chapters'
 import JapanTicket from './JapanTicket'
+import { useBedDrag } from './useBedDrag'
 import styles from './page.module.css'
 
 /** CSS variables that place an item on the bed in both layouts. */
@@ -37,17 +38,26 @@ export default function DuvetRecap() {
   const [openId, setOpenId] = useState<string | null>(null)
   const index = CHAPTERS.findIndex((c) => c.id === openId)
   const chapter = index >= 0 ? CHAPTERS[index] : null
+  const bedRef = useRef<HTMLDivElement>(null)
+  const drag = useBedDrag(bedRef)
 
   return (
     <>
-      <div className={styles.bedWrap}>
+      <div ref={bedRef} className={styles.bedWrap}>
         <div
           className={styles.bed}
           style={{ '--bed-hn': BED_HEIGHT.narrow, '--bed-hw': BED_HEIGHT.wide } as CSSProperties}
         >
           <Lights />
           {DECOR.map((d) => (
-            <div key={d.id} className={styles.item} style={spotVars(d)} aria-hidden="true">
+            <div
+              key={d.id}
+              className={styles.item}
+              style={{ ...spotVars(d), ...drag.moveStyle(d.id) }}
+              data-drag
+              {...drag.handlers(d.id)}
+              aria-hidden="true"
+            >
               <ObjectArt o={d} />
             </div>
           ))}
@@ -56,7 +66,9 @@ export default function DuvetRecap() {
               key={c.id}
               type="button"
               className={styles.item}
-              style={spotVars(c.object)}
+              style={{ ...spotVars(c.object), ...drag.moveStyle(c.id) }}
+              data-drag
+              {...drag.handlers(c.id)}
               onClick={() => setOpenId(c.id)}
               aria-label={`${c.title}: ${c.object.alt}`}
             >
@@ -65,6 +77,13 @@ export default function DuvetRecap() {
             </button>
           ))}
         </div>
+      </div>
+      <div className={styles.tidy}>
+        {drag.hasMoves && (
+          <button type="button" className={styles.tidyButton} onClick={drag.reset}>
+            Make the bed (put everything back)
+          </button>
+        )}
       </div>
       <ChapterSheet
         chapter={chapter}
