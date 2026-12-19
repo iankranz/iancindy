@@ -420,3 +420,12 @@ button.item:focus-visible {
   font-family: var(--font-hand), cursive;
   font-size: 20px;
 }
+
+/* Drawn keepsakes */
+.memento {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.22));
+}
