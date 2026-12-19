@@ -1,0 +1,185 @@
+'use client'
+
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { BED_HEIGHT, CHAPTERS, DECOR, type BedObject, type Chapter } from './chapters'
+import JapanTicket from './JapanTicket'
+import styles from './page.module.css'
+
+/** CSS variables that place an item on the bed in both layouts. */
+function spotVars(o: BedObject): CSSProperties {
+  return {
+    '--nx': o.narrow.x,
+    '--ny': o.narrow.y,
+    '--nw': o.narrow.w,
+    '--nr': `${o.narrow.r}deg`,
+    '--wx': o.wide.x,
+    '--wy': o.wide.y,
+    '--ww': o.wide.w,
+    '--wr': `${o.wide.r}deg`,
+  } as CSSProperties
+}
+
+function ObjectArt({ o }: { o: BedObject }) {
+  if (o.src === 'japan-ticket') return <JapanTicket />
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      className={styles.cutout}
+      src={o.src}
+      alt=""
+      draggable={false}
+      style={{ aspectRatio: o.aspect }}
+    />
+  )
+}
+
+export default function DuvetRecap() {
+  const [openId, setOpenId] = useState<string | null>(null)
+  const index = CHAPTERS.findIndex((c) => c.id === openId)
+  const chapter = index >= 0 ? CHAPTERS[index] : null
+
+  return (
+    <>
+      <div className={styles.bedWrap}>
+        <div
+          className={styles.bed}
+          style={{ '--bed-hn': BED_HEIGHT.narrow, '--bed-hw': BED_HEIGHT.wide } as CSSProperties}
+        >
+          <Lights />
+          {DECOR.map((d) => (
+            <div key={d.id} className={styles.item} style={spotVars(d)} aria-hidden="true">
+              <ObjectArt o={d} />
+            </div>
+          ))}
+          {CHAPTERS.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              className={styles.item}
+              style={spotVars(c.object)}
+              onClick={() => setOpenId(c.id)}
+              aria-label={`${c.title}: ${c.object.alt}`}
+            >
+              <ObjectArt o={c.object} />
+              <span className={styles.label}>{c.label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <ChapterSheet
+        chapter={chapter}
+        onClose={() => setOpenId(null)}
+        onPrev={index > 0 ? () => setOpenId(CHAPTERS[index - 1].id) : undefined}
+        onNext={index < CHAPTERS.length - 1 ? () => setOpenId(CHAPTERS[index + 1].id) : undefined}
+      />
+    </>
+  )
+}
+
+/** A strand of fairy lights across the top of the duvet. */
+function Lights() {
+  const bulbs = [6, 17, 28, 39, 50, 61, 72, 83, 94]
+  const y = (x: number) => 5 + 2.2 * Math.sin((x / 100) * Math.PI * 3)
+  return (
+    <svg className={styles.lights} viewBox="0 0 100 10" aria-hidden="true">
+      <path
+        d={`M0 ${y(0)} ${Array.from({ length: 51 }, (_, i) => `L${i * 2} ${y(i * 2).toFixed(2)}`).join(' ')}`}
+        fill="none"
+        stroke="#2f4a2c"
+        strokeWidth="0.2"
+      />
+      {bulbs.map((x) => (
+        <circle key={x} cx={x} cy={y(x) + 0.6} r="0.6" fill="#fff3b0" stroke="#e8c95a" strokeWidth="0.15" />
+      ))}
+    </svg>
+  )
+}
+
+function ChapterSheet({
+  chapter,
+  onClose,
+  onPrev,
+  onNext,
+}: {
+  chapter: Chapter | null
+  onClose: () => void
+  onPrev?: () => void
+  onNext?: () => void
+}) {
+  const ref = useRef<HTMLDialogElement>(null)
+  const bodyRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const d = ref.current
+    if (!d) return
+    if (chapter && !d.open) d.showModal()
+    if (!chapter && d.open) d.close()
+    bodyRef.current?.scrollTo({ top: 0 })
+  }, [chapter])
+
+  return (
+    <dialog
+      ref={ref}
+      className={styles.sheet}
+      onClose={onClose}
+      onClick={(e) => {
+        // A click on the backdrop lands on the dialog element itself
+        if (e.target === e.currentTarget) onClose()
+      }}
+      aria-labelledby="chapter-title"
+    >
+      {chapter && (
+        <div className={styles.sheetInner}>
+          <div className={styles.sheetTop}>
+            <span className={styles.grabber} aria-hidden="true" />
+            <button type="button" className={styles.close} onClick={onClose} aria-label="Close">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+              </svg>
+            </button>
+          </div>
+          <div ref={bodyRef} className={styles.sheetBody}>
+            <div className={styles.sheetObject}>
+              <ObjectArt o={chapter.object} />
+            </div>
+            <h2 id="chapter-title" className={styles.sheetTitle}>
+              {chapter.title}
+            </h2>
+            {chapter.when ? (
+              <p className={styles.when}>{chapter.when}</p>
+            ) : (
+              <p className={`${styles.when} ${styles.placeholderText}`}>[When: coming soon]</p>
+            )}
+            {chapter.caption ? (
+              <p className={styles.caption}>{chapter.caption}</p>
+            ) : (
+              <p className={`${styles.caption} ${styles.placeholderText}`}>[Caption coming soon]</p>
+            )}
+            <div className={styles.photos}>
+              {chapter.photos.map((p) => (
+                <figure key={p.src} className={styles.photo}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={p.src} alt={p.alt} loading="lazy" />
+                </figure>
+              ))}
+              {chapter.photos.length === 0 &&
+                Array.from({ length: chapter.photoSlots }, (_, i) => (
+                  <div key={i} className={`${styles.photo} ${styles.photoSlot}`}>
+                    Photo coming soon
+                  </div>
+                ))}
+            </div>
+          </div>
+          <nav className={styles.sheetNav} aria-label="Chapters">
+            <button type="button" onClick={onPrev} disabled={!onPrev}>
+              ← Back
+            </button>
+            <button type="button" onClick={onNext} disabled={!onNext}>
+              Next →
+            </button>
+          </nav>
+        </div>
+      )}
+    </dialog>
+  )
+}
