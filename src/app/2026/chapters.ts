@@ -14,7 +14,7 @@ export type Spot = { x: number; y: number; w: number; r: number }
 export type ChapterPhoto = { src: string; alt: string }
 
 export type BedObject = {
-  /** Cut-out image, or 'japan-ticket' for the illustrated stand-in. */
+  /** Cut-out image, or a drawn stand-in: 'japan-ticket', 'fantasy-card', 'film-roll'. */
   src: string
   /** Natural width / height, so the bed can reserve space before it loads. */
   aspect: number
@@ -35,6 +35,8 @@ export type Chapter = {
   photos: ChapterPhoto[]
   /** How many empty photo slots to show until photos are added */
   photoSlots: number
+  /** Little extras shown as handwritten notes in the chapter */
+  tidbits?: string[]
   object: BedObject
 }
 
@@ -97,6 +99,7 @@ export const CHAPTERS: Chapter[] = [
     caption: null,
     photos: [],
     photoSlots: 3,
+    tidbits: ['Batting practice before weddings'],
     object: {
       src: `${OBJ}/champagne.webp`,
       aspect: 383 / 136,
@@ -138,6 +141,22 @@ export const CHAPTERS: Chapter[] = [
     },
   },
   {
+    id: 'fantasy',
+    title: 'Fantasy baseball (and football)',
+    label: 'fantasy league',
+    when: null,
+    caption: null,
+    photos: [],
+    photoSlots: 2,
+    object: {
+      src: 'fantasy-card',
+      aspect: 200 / 280,
+      alt: 'A fantasy league trading card with a baseball and a football',
+      narrow: { x: 8, y: 166, w: 30, r: -6 },
+      wide: { x: 88, y: 22, w: 9, r: 6 },
+    },
+  },
+  {
     id: 'japan',
     title: 'Japan',
     label: 'Japan',
@@ -153,6 +172,22 @@ export const CHAPTERS: Chapter[] = [
       alt: 'A Shinkansen ticket from Tokyo to Kyoto',
       narrow: { x: 50, y: 118, w: 46, r: 5 },
       wide: { x: 36, y: 33, w: 21, r: 5 },
+    },
+  },
+  {
+    id: 'film',
+    title: 'Film photography is so back',
+    label: 'film is back',
+    when: null,
+    caption: null,
+    photos: [],
+    photoSlots: 3,
+    object: {
+      src: 'film-roll',
+      aspect: 300 / 170,
+      alt: 'A roll of 35mm film',
+      narrow: { x: 48, y: 176, w: 46, r: 8 },
+      wide: { x: 76, y: 45, w: 18, r: -6 },
     },
   },
   {
@@ -180,8 +215,8 @@ export const DECOR: (BedObject & { id: string })[] = [
     src: `${OBJ}/cookies.webp`,
     aspect: 164 / 96,
     alt: 'A plate of chocolate chip cookies',
-    narrow: { x: 56, y: 150, w: 32, r: 4 },
-    wide: { x: 82, y: 34, w: 13, r: 4 },
+    narrow: { x: 58, y: 148, w: 30, r: 4 },
+    wide: { x: 40, y: 48, w: 12, r: 4 },
   },
   {
     id: 'mug',
@@ -194,4 +229,4 @@ export const DECOR: (BedObject & { id: string })[] = [
 ]
 
 /** Bed height in % of its width, per layout. */
-export const BED_HEIGHT = { narrow: 172, wide: 58 }
+export const BED_HEIGHT = { narrow: 232, wide: 67 }

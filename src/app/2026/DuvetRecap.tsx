@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { BED_HEIGHT, CHAPTERS, DECOR, type BedObject, type Chapter } from './chapters'
 import JapanTicket from './JapanTicket'
+import { FantasyCard, FilmRoll } from './Stickers'
 import { useBedDrag } from './useBedDrag'
 import { placeVisitors } from './_pile/placement'
 import { usePile } from './_pile/usePile'
@@ -28,6 +29,8 @@ function spotVars(o: Pick<BedObject, 'narrow' | 'wide'>): CSSProperties {
 
 function ObjectArt({ o }: { o: BedObject }) {
   if (o.src === 'japan-ticket') return <JapanTicket />
+  if (o.src === 'fantasy-card') return <FantasyCard />
+  if (o.src === 'film-roll') return <FilmRoll />
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
@@ -230,6 +233,11 @@ function ChapterSheet({
             ) : (
               <p className={`${styles.caption} ${styles.placeholderText}`}>[Caption coming soon]</p>
             )}
+            {chapter.tidbits?.map((t) => (
+              <p key={t} className={styles.tidbit}>
+                {t}
+              </p>
+            ))}
             <div className={styles.photos}>
               {chapter.photos.map((p) => (
                 <figure key={p.src} className={styles.photo}>
