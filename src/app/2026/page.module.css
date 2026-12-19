@@ -370,6 +370,18 @@ button.item:focus-visible {
   font-style: italic;
 }
 
+.tidbit {
+  display: inline-block;
+  margin: 12px 8px 0 0;
+  padding: 6px 10px;
+  background: #fff8dc;
+  border: 1px solid #e3d39a;
+  border-radius: 4px;
+  font-family: var(--font-hand), cursive;
+  font-size: 15px;
+  transform: rotate(-1.5deg);
+}
+
 .photos {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -458,4 +470,13 @@ button.item:focus-visible {
   margin: 0;
   font-family: var(--font-hand), cursive;
   font-size: 20px;
+}
+
+/* Drawn keepsakes */
+.memento {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.22));
 }
