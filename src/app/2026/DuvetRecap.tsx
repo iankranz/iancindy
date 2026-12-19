@@ -4,10 +4,16 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { BED_HEIGHT, CHAPTERS, DECOR, type BedObject, type Chapter } from './chapters'
 import JapanTicket from './JapanTicket'
 import { useBedDrag } from './useBedDrag'
+import { placeVisitors } from './_pile/placement'
+import { usePile } from './_pile/usePile'
+import VisitorArt, { describe } from './_pile/VisitorItem'
 import styles from './page.module.css'
 
+/** Where visitor items start: room for the "everyone else's" note below our things */
+const PILE_TOP = { narrow: BED_HEIGHT.narrow + 12, wide: BED_HEIGHT.wide + 2 }
+
 /** CSS variables that place an item on the bed in both layouts. */
-function spotVars(o: BedObject): CSSProperties {
+function spotVars(o: Pick<BedObject, 'narrow' | 'wide'>): CSSProperties {
   return {
     '--nx': o.narrow.x,
     '--ny': o.narrow.y,
@@ -40,13 +46,18 @@ export default function DuvetRecap() {
   const chapter = index >= 0 ? CHAPTERS[index] : null
   const bedRef = useRef<HTMLDivElement>(null)
   const drag = useBedDrag(bedRef)
+  const pile = usePile()
+  const [justUs, setJustUs] = useState(false)
+  const showPile = !justUs && pile.items.length > 0
+  const { placed, heights } = placeVisitors(pile.items, PILE_TOP)
+  const bedH = showPile ? { narrow: heights.narrow + 4, wide: heights.wide + 2 } : BED_HEIGHT
 
   return (
     <>
       <div ref={bedRef} className={styles.bedWrap}>
         <div
           className={styles.bed}
-          style={{ '--bed-hn': BED_HEIGHT.narrow, '--bed-hw': BED_HEIGHT.wide } as CSSProperties}
+          style={{ '--bed-hn': bedH.narrow, '--bed-hw': bedH.wide } as CSSProperties}
         >
           <Lights />
           {DECOR.map((d) => (
@@ -76,8 +87,53 @@ export default function DuvetRecap() {
               <span className={styles.label}>{c.label}</span>
             </button>
           ))}
+          {showPile && (
+            <>
+              <p
+                className={styles.pileNote}
+                style={{ '--ny': BED_HEIGHT.narrow + 2, '--wy': BED_HEIGHT.wide - 4 } as CSSProperties}
+              >
+                …and everyone else’s 2026
+              </p>
+              {placed.map((it) => (
+                <div
+                  key={it.id}
+                  className={styles.item}
+                  style={{ ...spotVars(it), ...drag.moveStyle(`v:${it.id}`) }}
+                  data-drag
+                  {...drag.handlers(`v:${it.id}`)}
+                  role="img"
+                  aria-label={describe(it)}
+                >
+                  <VisitorArt item={it} />
+                  {pile.isAdmin && (
+                    <button
+                      type="button"
+                      className={styles.adminRemove}
+                      onPointerDown={(e) => e.stopPropagation()}
+                      onClick={() => pile.remove(it.id)}
+                    >
+                      Remove
+                    </button>
+                  )}
+                </div>
+              ))}
+            </>
+          )}
         </div>
       </div>
+      {pile.items.length > 0 && (
+        <div className={styles.dock}>
+          <button
+            type="button"
+            className={styles.dockToggle}
+            aria-pressed={justUs}
+            onClick={() => setJustUs((v) => !v)}
+          >
+            Just Ian &amp; Cindy’s
+          </button>
+        </div>
+      )}
       <div className={styles.tidy}>
         {drag.hasMoves && (
           <button type="button" className={styles.tidyButton} onClick={drag.reset}>
