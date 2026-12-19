@@ -7,6 +7,8 @@ import { useBedDrag } from './useBedDrag'
 import { placeVisitors } from './_pile/placement'
 import { usePile } from './_pile/usePile'
 import VisitorArt, { describe } from './_pile/VisitorItem'
+import AddToPile from './_pile/AddToPile'
+import type { PileItem } from './_pile/types'
 import styles from './page.module.css'
 
 /** Where visitor items start: room for the "everyone else's" note below our things */
@@ -48,6 +50,23 @@ export default function DuvetRecap() {
   const drag = useBedDrag(bedRef)
   const pile = usePile()
   const [justUs, setJustUs] = useState(false)
+  const [adding, setAdding] = useState(false)
+  const [fresh, setFresh] = useState<string | null>(null)
+
+  const onAdded = (item: PileItem) => {
+    pile.add(item)
+    setJustUs(false)
+    setFresh(item.id)
+  }
+
+  // Show someone what they just added
+  useEffect(() => {
+    if (!fresh) return
+    const el = document.querySelector(`[data-id="${CSS.escape(fresh)}"]`)
+    el?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    const t = window.setTimeout(() => setFresh(null), 2400)
+    return () => window.clearTimeout(t)
+  }, [fresh])
   const showPile = !justUs && pile.items.length > 0
   const { placed, heights } = placeVisitors(pile.items, PILE_TOP)
   const bedH = showPile ? { narrow: heights.narrow + 4, wide: heights.wide + 2 } : BED_HEIGHT
@@ -98,6 +117,8 @@ export default function DuvetRecap() {
               {placed.map((it) => (
                 <div
                   key={it.id}
+                  data-id={it.id}
+                  data-fresh={fresh === it.id || undefined}
                   className={styles.item}
                   style={{ ...spotVars(it), ...drag.moveStyle(`v:${it.id}`) }}
                   data-drag
@@ -122,8 +143,8 @@ export default function DuvetRecap() {
           )}
         </div>
       </div>
-      {pile.items.length > 0 && (
-        <div className={styles.dock}>
+      <div className={styles.dock}>
+        {pile.items.length > 0 && (
           <button
             type="button"
             className={styles.dockToggle}
@@ -132,8 +153,12 @@ export default function DuvetRecap() {
           >
             Just Ian &amp; Cindy’s
           </button>
-        </div>
-      )}
+        )}
+        <button type="button" className={styles.dockAdd} onClick={() => setAdding(true)}>
+          + Add yours
+        </button>
+      </div>
+      <AddToPile open={adding} onClose={() => setAdding(false)} onAdded={onAdded} />
       <div className={styles.tidy}>
         {drag.hasMoves && (
           <button type="button" className={styles.tidyButton} onClick={drag.reset}>
