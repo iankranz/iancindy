@@ -5,18 +5,14 @@ import PhotoCycle from '../components/PhotoCycle'
 import { BURST_FRAMES, BURST_PATH } from './frames'
 import styles from './page.module.css'
 
-/** A word stretched to exactly fill its box, whatever the screen shape. */
-function StretchedWord({ word }: { word: string }) {
-  return (
-    <svg className={styles.doorWord} viewBox="0 0 1000 70" preserveAspectRatio="none" aria-hidden="true">
-      <text x="0" y="70" fontSize="100" textLength="1000" lengthAdjust="spacingAndGlyphs">
-        {word}
-      </text>
-    </svg>
-  )
-}
-
 const noSubscription = () => () => {}
+
+const OPEN_EVENT = 'holiday2026:front-door'
+
+/** Bring the front door back, e.g. from the polaroid on the bed. */
+export function openFrontDoor() {
+  window.dispatchEvent(new Event(OPEN_EVENT))
+}
 
 // How long the door takes to lift away; keep in sync with .doorLeaving
 const LIFT_MS = 700
@@ -33,7 +29,18 @@ export default function FrontDoor() {
     () => window.location.hash !== '',
     () => false
   )
-  const isUp = state !== 'gone' && !hasHash
+  // A link with a hash skips the door, until something asks for it again
+  const [reopened, setReopened] = useState(false)
+  const isUp = state !== 'gone' && (!hasHash || reopened)
+
+  useEffect(() => {
+    const open = () => {
+      setReopened(true)
+      setState('open')
+    }
+    window.addEventListener(OPEN_EVENT, open)
+    return () => window.removeEventListener(OPEN_EVENT, open)
+  }, [])
 
   // The card underneath shouldn't scroll while the door is up
   useEffect(() => {
@@ -64,10 +71,6 @@ export default function FrontDoor() {
         alt="Ian and Cindy sitting up in bed with milk, cookies and champagne"
       />
       <div className={styles.doorContent}>
-        <h2 className={styles.doorTitle} aria-label="Happy holidays">
-          <StretchedWord word="HAPPY" />
-          <StretchedWord word="HOLIDAYS" />
-        </h2>
         <div className={styles.doorPanel}>
           <p className={styles.doorMessage}>
             Hi! 2026 was a big one, so we spread it all out on the bed. Come take a look.

@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { BED_HEIGHT, CHAPTERS, DECOR, type BedObject, type Chapter } from './chapters'
+import { BED_HEIGHT, CHAPTERS, DECOR, LINKS, type BedObject, type Chapter } from './chapters'
+import { openFrontDoor } from './FrontDoor'
 import { useBedDrag } from './useBedDrag'
 import { placeVisitors } from './_pile/placement'
 import { usePile } from './_pile/usePile'
@@ -104,6 +105,37 @@ export default function DuvetRecap() {
               <span className={styles.label}>{c.label}</span>
             </button>
           ))}
+          {LINKS.map((l) =>
+            l.to === 'front-door' ? (
+              <button
+                key={l.id}
+                type="button"
+                className={styles.item}
+                style={{ ...spotVars(l), ...drag.moveStyle(l.id) }}
+                data-drag
+                {...drag.handlers(l.id)}
+                onClick={openFrontDoor}
+                aria-label={l.alt}
+              >
+                <ObjectArt o={l} />
+                <span className={styles.label}>{l.label}</span>
+              </button>
+            ) : (
+              <a
+                key={l.id}
+                className={styles.item}
+                style={{ ...spotVars(l), ...drag.moveStyle(l.id) }}
+                href={l.to}
+                aria-label={l.alt}
+                draggable={false}
+                data-drag
+                {...drag.handlers(l.id)}
+              >
+                <ObjectArt o={l} />
+                <span className={styles.label}>{l.label}</span>
+              </a>
+            )
+          )}
           {showPile && (
             <>
               <p
