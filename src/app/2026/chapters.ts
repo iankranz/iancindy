@@ -50,6 +50,27 @@ const PH = '/images/2026/chapters'
 
 export const CHAPTERS: Chapter[] = [
   {
+    id: 'ski',
+    title: 'Ski season',
+    label: 'ski',
+    when: null,
+    caption: null,
+    photos: [
+      { src: `${PH}/ski/01.webp`, alt: 'Cindy and friends on skis above the clouds' },
+      { src: `${PH}/ski/02.webp`, alt: 'Cindy and a friend in helmets and goggles at the lodge' },
+      { src: `${PH}/ski/03.webp`, alt: 'Riding the chairlift on a bluebird day' },
+      { src: `${PH}/ski/04.webp`, alt: 'Ian, Cindy and family on skis at the bottom of the hill' },
+    ],
+    photoSlots: 0,
+    object: {
+      src: `${OBJ}/lift-ticket.webp`,
+      aspect: 248 / 380,
+      alt: 'A lift ticket on a wire wicket',
+      narrow: { x: 68, y: 212, w: 18, r: 4 },
+      wide: { x: 34, y: 42, w: 7.5, r: 4 },
+    },
+  },
+  {
     id: 'iceland',
     title: 'Iceland',
     label: 'Iceland',
@@ -304,7 +325,7 @@ export const LINKS: BedLink[] = [
     src: `${OBJ}/card-2023.webp`,
     aspect: 760 / 557,
     alt: 'Our 2023 holiday card. Opens the 2023 site',
-    narrow: { x: 4, y: 240, w: 44, r: -4 },
+    narrow: { x: 4, y: 268, w: 44, r: -4 },
     wide: { x: 38, y: 64, w: 13, r: -4 },
   },
   {
@@ -314,7 +335,7 @@ export const LINKS: BedLink[] = [
     src: `${OBJ}/card-2024.webp`,
     aspect: 547 / 760,
     alt: 'Our 2024 holiday card. Opens the 2024 site',
-    narrow: { x: 58, y: 236, w: 30, r: 5 },
+    narrow: { x: 58, y: 264, w: 30, r: 5 },
     wide: { x: 54, y: 61, w: 8.5, r: 5 },
   },
   {
@@ -324,7 +345,7 @@ export const LINKS: BedLink[] = [
     src: `${OBJ}/card-2025.webp`,
     aspect: 559 / 760,
     alt: 'Our 2025 holiday card. Opens the 2025 site',
-    narrow: { x: 8, y: 290, w: 30, r: -3 },
+    narrow: { x: 8, y: 318, w: 30, r: -3 },
     wide: { x: 66, y: 62, w: 8.5, r: -3 },
   },
   {
@@ -334,10 +355,10 @@ export const LINKS: BedLink[] = [
     src: `${OBJ}/polaroid-2026.webp`,
     aspect: 467 / 560,
     alt: 'A polaroid of this year’s card photo. Shows the welcome again',
-    narrow: { x: 54, y: 292, w: 28, r: 6 },
+    narrow: { x: 54, y: 320, w: 28, r: 6 },
     wide: { x: 78, y: 62, w: 8, r: 6 },
   },
 ]
 
 /** Bed height in % of its width, per layout. */
-export const BED_HEIGHT = { narrow: 345, wide: 90 }
+export const BED_HEIGHT = { narrow: 373, wide: 90 }
