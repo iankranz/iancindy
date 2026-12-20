@@ -244,7 +244,7 @@ export const CHAPTERS: Chapter[] = [
   {
     id: 'baseball',
     title: 'Baseball season',
-    label: 'Mets',
+    label: 'baseball',
     when: null,
     caption: null,
     photos: [
