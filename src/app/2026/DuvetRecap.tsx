@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
 import {
   BED_HEIGHT,
   CHAPTERS,
@@ -12,7 +12,7 @@ import {
 import { openFrontDoor } from './FrontDoor'
 import Lightbox from './Lightbox'
 import Slideshow, { type Slide } from './Slideshow'
-import { useBedDrag } from './useBedDrag'
+import { useBedDrag, type Layout, type Move } from './useBedDrag'
 import styles from './page.module.css'
 
 /** CSS variables that place an item on the bed in both layouts. */
@@ -42,12 +42,39 @@ function ObjectArt({ o }: { o: BedObject }) {
   )
 }
 
+/** Everything on the bed, by id, for the layout editor. */
+const ALL_SPOTS: { id: string; o: BedObject }[] = [
+  ...DECOR.map((d) => ({ id: d.id, o: d })),
+  ...CHAPTERS.map((c) => ({ id: c.id, o: c.object })),
+  ...LINKS.map((l) => ({ id: l.id, o: l })),
+]
+
+const subscribeHash = (cb: () => void) => {
+  window.addEventListener('hashchange', cb)
+  return () => window.removeEventListener('hashchange', cb)
+}
+
+/** /2026#layout turns on the layout editor (for setting where things start). */
+function useEditing() {
+  return useSyncExternalStore(
+    subscribeHash,
+    () => window.location.hash === '#layout',
+    () => false
+  )
+}
+
 export default function DuvetRecap() {
   const [openId, setOpenId] = useState<string | null>(null)
   const index = CHAPTERS.findIndex((c) => c.id === openId)
   const chapter = index >= 0 ? CHAPTERS[index] : null
   const bedRef = useRef<HTMLDivElement>(null)
-  const drag = useBedDrag(bedRef)
+  const editing = useEditing()
+  const drag = useBedDrag(bedRef, editing)
+  const sel = (id: string) => (editing && drag.selected === id ? { 'data-selected': true } : {})
+  // In the editor a tap only selects; nothing opens or navigates
+  const guard = (e: React.MouseEvent) => {
+    if (editing) e.preventDefault()
+  }
 
   return (
     <>
@@ -64,6 +91,7 @@ export default function DuvetRecap() {
               style={{ ...spotVars(d), ...drag.moveStyle(d.id) }}
               data-drag
               {...drag.handlers(d.id)}
+              {...sel(d.id)}
               aria-hidden="true"
             >
               <ObjectArt o={d} />
@@ -77,7 +105,8 @@ export default function DuvetRecap() {
               style={{ ...spotVars(c.object), ...drag.moveStyle(c.id) }}
               data-drag
               {...drag.handlers(c.id)}
-              onClick={() => setOpenId(c.id)}
+              {...sel(c.id)}
+              onClick={(e) => (editing ? guard(e) : setOpenId(c.id))}
               aria-label={`${c.title}: ${c.object.alt}`}
             >
               <ObjectArt o={c.object} />
@@ -93,7 +122,8 @@ export default function DuvetRecap() {
                 style={{ ...spotVars(l), ...drag.moveStyle(l.id) }}
                 data-drag
                 {...drag.handlers(l.id)}
-                onClick={openFrontDoor}
+                {...sel(l.id)}
+                onClick={(e) => (editing ? guard(e) : openFrontDoor())}
                 aria-label={l.alt}
               >
                 <ObjectArt o={l} />
@@ -109,6 +139,8 @@ export default function DuvetRecap() {
                 draggable={false}
                 data-drag
                 {...drag.handlers(l.id)}
+                {...sel(l.id)}
+                onClick={guard}
               >
                 <ObjectArt o={l} />
                 <span className={styles.label}>{l.label}</span>
@@ -117,8 +149,17 @@ export default function DuvetRecap() {
           )}
         </div>
       </div>
+      {editing && (
+        <LayoutEditor
+          layout={drag.layout}
+          moves={drag.moves}
+          selected={drag.selected}
+          adjust={drag.adjust}
+          reset={drag.reset}
+        />
+      )}
       <div className={styles.tidy}>
-        {drag.hasMoves && (
+        {!editing && drag.hasMoves && (
           <button type="button" className={styles.tidyButton} onClick={drag.reset}>
             Make the bed (put everything back)
           </button>
@@ -252,5 +293,84 @@ function ChapterSheet({
         onChange={(i) => setViewing(i === null || !chapter ? null : { chapter: chapter.id, index: i })}
       />
     </>
+  )
+}
+
+const round = (n: number) => Math.round(n * 10) / 10
+
+/** Final spots for one layout: the defaults in chapters.ts plus the editor's changes. */
+function layoutText(layout: Layout, moves: Record<string, Move>) {
+  const lines = ALL_SPOTS.map(({ id, o }) => {
+    const s = o[layout]
+    const m = moves[id]
+    const x = round(s.x + (m?.dx ?? 0))
+    const y = round(s.y + (m?.dy ?? 0))
+    const w = round(s.w + (m?.dw ?? 0))
+    const r = round(s.r + (m?.dr ?? 0))
+    return `${id}: { x: ${x}, y: ${y}, w: ${w}, r: ${r} }`
+  })
+  return `${layout} layout\n${lines.join('\n')}`
+}
+
+function LayoutEditor({
+  layout,
+  moves,
+  selected,
+  adjust,
+  reset,
+}: {
+  layout: Layout
+  moves: Record<string, Move>
+  selected: string | null
+  adjust: (id: string, change: { dr?: number; dw?: number }) => void
+  reset: () => void
+}) {
+  const [copied, setCopied] = useState<string | null>(null)
+  const name = ALL_SPOTS.find((s) => s.id === selected)?.id
+  const nudge = (change: { dr?: number; dw?: number }) => selected && adjust(selected, change)
+
+  const copy = async () => {
+    const text = layoutText(layout, moves)
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopied('Copied! Paste it to Claude.')
+    } catch {
+      setCopied(text)
+    }
+  }
+
+  return (
+    <div className={styles.editor} role="region" aria-label="Layout editor">
+      <div className={styles.editorHead}>
+        <strong>Layout editor · {layout === 'narrow' ? 'phone' : 'big screen'}</strong>
+        <span>{name ? `Selected: ${name}` : 'Tap or drag something'}</span>
+      </div>
+      <div className={styles.editorRow}>
+        <button type="button" disabled={!name} onClick={() => nudge({ dr: -5 })} aria-label="Turn left">
+          ↺
+        </button>
+        <button type="button" disabled={!name} onClick={() => nudge({ dr: 5 })} aria-label="Turn right">
+          ↻
+        </button>
+        <button type="button" disabled={!name} onClick={() => nudge({ dw: -1 })} aria-label="Smaller">
+          −
+        </button>
+        <button type="button" disabled={!name} onClick={() => nudge({ dw: 1 })} aria-label="Bigger">
+          +
+        </button>
+        <button type="button" onClick={reset}>
+          Reset
+        </button>
+        <button type="button" className={styles.editorPrimary} onClick={copy}>
+          Copy layout
+        </button>
+      </div>
+      {copied &&
+        (copied.includes('\n') ? (
+          <textarea className={styles.editorOut} readOnly value={copied} onFocus={(e) => e.target.select()} />
+        ) : (
+          <p>{copied}</p>
+        ))}
+    </div>
   )
 }
