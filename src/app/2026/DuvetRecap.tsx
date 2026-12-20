@@ -1,8 +1,17 @@
 'use client'
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { BED_HEIGHT, CHAPTERS, DECOR, LINKS, type BedObject, type Chapter } from './chapters'
+import {
+  BED_HEIGHT,
+  CHAPTERS,
+  DECOR,
+  LINKS,
+  type BedObject,
+  type Chapter,
+  type ChapterPhoto,
+} from './chapters'
 import { openFrontDoor } from './FrontDoor'
+import Lightbox from './Lightbox'
 import { useBedDrag } from './useBedDrag'
 import { placeVisitors } from './_pile/placement'
 import { usePile } from './_pile/usePile'
@@ -238,6 +247,15 @@ function ChapterSheet({
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const bodyRef = useRef<HTMLDivElement>(null)
+  // Which photo is open full size, remembered per chapter so it resets on switch
+  const [viewing, setViewing] = useState<{ chapter: string; index: number } | null>(null)
+  const allPhotos = chapter
+    ? [...chapter.photos, ...(chapter.photoGroups ?? []).flatMap((g) => g.photos)]
+    : []
+  const viewIndex = chapter && viewing?.chapter === chapter.id ? viewing.index : null
+  const openPhoto = (p: ChapterPhoto) => {
+    if (chapter) setViewing({ chapter: chapter.id, index: allPhotos.indexOf(p) })
+  }
 
   useEffect(() => {
     const d = ref.current
@@ -248,87 +266,99 @@ function ChapterSheet({
   }, [chapter])
 
   return (
-    <dialog
-      ref={ref}
-      className={styles.sheet}
-      onClose={onClose}
-      onClick={(e) => {
-        // A click on the backdrop lands on the dialog element itself
-        if (e.target === e.currentTarget) onClose()
-      }}
-      aria-labelledby="chapter-title"
-    >
-      {chapter && (
-        <div className={styles.sheetInner}>
-          <div className={styles.sheetTop}>
-            <span className={styles.grabber} aria-hidden="true" />
-            <button type="button" className={styles.close} onClick={onClose} aria-label="Close">
-              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-                <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
-              </svg>
-            </button>
-          </div>
-          <div ref={bodyRef} className={styles.sheetBody}>
-            <div className={styles.sheetObject}>
-              <ObjectArt o={chapter.object} />
+    <>
+      <dialog
+        ref={ref}
+        className={styles.sheet}
+        onClose={onClose}
+        onClick={(e) => {
+          // A click on the backdrop lands on the dialog element itself
+          if (e.target === e.currentTarget) onClose()
+        }}
+        aria-labelledby="chapter-title"
+      >
+        {chapter && (
+          <div className={styles.sheetInner}>
+            <div className={styles.sheetTop}>
+              <span className={styles.grabber} aria-hidden="true" />
+              <button type="button" className={styles.close} onClick={onClose} aria-label="Close">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                  <path
+                    d="M6 6l12 12M18 6L6 18"
+                    stroke="currentColor"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </button>
             </div>
-            <h2 id="chapter-title" className={styles.sheetTitle}>
-              {chapter.title}
-            </h2>
-            {chapter.when ? (
-              <p className={styles.when}>{chapter.when}</p>
-            ) : (
-              <p className={`${styles.when} ${styles.placeholderText}`}>[When: coming soon]</p>
-            )}
-            {chapter.caption ? (
-              <p className={styles.caption}>{chapter.caption}</p>
-            ) : (
-              <p className={`${styles.caption} ${styles.placeholderText}`}>[Caption coming soon]</p>
-            )}
-            {chapter.tidbits?.map((t) => (
-              <p key={t} className={styles.tidbit}>
-                {t}
-              </p>
-            ))}
-            <div className={styles.photos}>
-              {chapter.photos.map((p) => (
-                <figure key={p.src} className={styles.photo}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={p.src} alt={p.alt} loading="lazy" />
-                </figure>
+            <div ref={bodyRef} className={styles.sheetBody}>
+              <div className={styles.sheetObject}>
+                <ObjectArt o={chapter.object} />
+              </div>
+              <h2 id="chapter-title" className={styles.sheetTitle}>
+                {chapter.title}
+              </h2>
+              {chapter.when ? (
+                <p className={styles.when}>{chapter.when}</p>
+              ) : (
+                <p className={`${styles.when} ${styles.placeholderText}`}>[When: coming soon]</p>
+              )}
+              {chapter.caption ? (
+                <p className={styles.caption}>{chapter.caption}</p>
+              ) : (
+                <p className={`${styles.caption} ${styles.placeholderText}`}>[Caption coming soon]</p>
+              )}
+              {chapter.tidbits?.map((t) => (
+                <p key={t} className={styles.tidbit}>
+                  {t}
+                </p>
               ))}
-              {chapter.photos.length === 0 &&
-                !chapter.photoGroups &&
-                Array.from({ length: chapter.photoSlots }, (_, i) => (
-                  <div key={i} className={`${styles.photo} ${styles.photoSlot}`}>
-                    Photo coming soon
-                  </div>
+              <div className={styles.photos}>
+                {chapter.photos.map((p) => (
+                  <button key={p.src} type="button" className={styles.photo} onClick={() => openPhoto(p)}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={p.src} alt={p.alt} loading="lazy" />
+                  </button>
                 ))}
-            </div>
-            {chapter.photoGroups?.map((g) => (
-              <section key={g.title} className={styles.photoGroup}>
-                <h3 className={styles.photoGroupTitle}>{g.title}</h3>
-                <div className={styles.photos}>
-                  {g.photos.map((p) => (
-                    <figure key={p.src} className={styles.photo}>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={p.src} alt={p.alt} loading="lazy" />
-                    </figure>
+                {chapter.photos.length === 0 &&
+                  !chapter.photoGroups &&
+                  Array.from({ length: chapter.photoSlots }, (_, i) => (
+                    <div key={i} className={`${styles.photo} ${styles.photoSlot}`}>
+                      Photo coming soon
+                    </div>
                   ))}
-                </div>
-              </section>
-            ))}
+              </div>
+              {chapter.photoGroups?.map((g) => (
+                <section key={g.title} className={styles.photoGroup}>
+                  <h3 className={styles.photoGroupTitle}>{g.title}</h3>
+                  <div className={styles.photos}>
+                    {g.photos.map((p) => (
+                      <button key={p.src} type="button" className={styles.photo} onClick={() => openPhoto(p)}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={p.src} alt={p.alt} loading="lazy" />
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              ))}
+            </div>
+            <nav className={styles.sheetNav} aria-label="Chapters">
+              <button type="button" onClick={onPrev} disabled={!onPrev}>
+                ← Back
+              </button>
+              <button type="button" onClick={onNext} disabled={!onNext}>
+                Next →
+              </button>
+            </nav>
           </div>
-          <nav className={styles.sheetNav} aria-label="Chapters">
-            <button type="button" onClick={onPrev} disabled={!onPrev}>
-              ← Back
-            </button>
-            <button type="button" onClick={onNext} disabled={!onNext}>
-              Next →
-            </button>
-          </nav>
-        </div>
-      )}
-    </dialog>
+        )}
+      </dialog>
+      <Lightbox
+        photos={allPhotos}
+        index={viewIndex}
+        onChange={(i) => setViewing(i === null || !chapter ? null : { chapter: chapter.id, index: i })}
+      />
+    </>
   )
 }
