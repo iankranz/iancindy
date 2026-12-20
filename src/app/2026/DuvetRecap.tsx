@@ -8,10 +8,10 @@ import {
   LINKS,
   type BedObject,
   type Chapter,
-  type ChapterPhoto,
 } from './chapters'
 import { openFrontDoor } from './FrontDoor'
 import Lightbox from './Lightbox'
+import Slideshow, { type Slide } from './Slideshow'
 import { useBedDrag } from './useBedDrag'
 import { placeVisitors } from './_pile/placement'
 import { usePile } from './_pile/usePile'
@@ -249,13 +249,13 @@ function ChapterSheet({
   const bodyRef = useRef<HTMLDivElement>(null)
   // Which photo is open full size, remembered per chapter so it resets on switch
   const [viewing, setViewing] = useState<{ chapter: string; index: number } | null>(null)
-  const allPhotos = chapter
-    ? [...chapter.photos, ...(chapter.photoGroups ?? []).flatMap((g) => g.photos)]
+  const allPhotos: Slide[] = chapter
+    ? [
+        ...chapter.photos,
+        ...(chapter.photoGroups ?? []).flatMap((g) => g.photos.map((p) => ({ ...p, group: g.title }))),
+      ]
     : []
   const viewIndex = chapter && viewing?.chapter === chapter.id ? viewing.index : null
-  const openPhoto = (p: ChapterPhoto) => {
-    if (chapter) setViewing({ chapter: chapter.id, index: allPhotos.indexOf(p) })
-  }
 
   useEffect(() => {
     const d = ref.current
@@ -293,54 +293,27 @@ function ChapterSheet({
               </button>
             </div>
             <div ref={bodyRef} className={styles.sheetBody}>
-              <div className={styles.sheetObject}>
-                <ObjectArt o={chapter.object} />
+              <Slideshow
+                key={chapter.id}
+                slides={allPhotos}
+                onOpen={(i) => setViewing({ chapter: chapter.id, index: i })}
+              />
+              <div className={styles.sheetHead}>
+                <div className={styles.sheetObject}>
+                  <ObjectArt o={chapter.object} />
+                </div>
+                <div>
+                  <h2 id="chapter-title" className={styles.sheetTitle}>
+                    {chapter.title}
+                  </h2>
+                  {chapter.when && <p className={styles.when}>{chapter.when}</p>}
+                </div>
               </div>
-              <h2 id="chapter-title" className={styles.sheetTitle}>
-                {chapter.title}
-              </h2>
-              {chapter.when ? (
-                <p className={styles.when}>{chapter.when}</p>
-              ) : (
-                <p className={`${styles.when} ${styles.placeholderText}`}>[When: coming soon]</p>
-              )}
-              {chapter.caption ? (
-                <p className={styles.caption}>{chapter.caption}</p>
-              ) : (
-                <p className={`${styles.caption} ${styles.placeholderText}`}>[Caption coming soon]</p>
-              )}
+              {chapter.caption && <p className={styles.caption}>{chapter.caption}</p>}
               {chapter.tidbits?.map((t) => (
                 <p key={t} className={styles.tidbit}>
                   {t}
                 </p>
-              ))}
-              <div className={styles.photos}>
-                {chapter.photos.map((p) => (
-                  <button key={p.src} type="button" className={styles.photo} onClick={() => openPhoto(p)}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={p.src} alt={p.alt} loading="lazy" />
-                  </button>
-                ))}
-                {chapter.photos.length === 0 &&
-                  !chapter.photoGroups &&
-                  Array.from({ length: chapter.photoSlots }, (_, i) => (
-                    <div key={i} className={`${styles.photo} ${styles.photoSlot}`}>
-                      Photo coming soon
-                    </div>
-                  ))}
-              </div>
-              {chapter.photoGroups?.map((g) => (
-                <section key={g.title} className={styles.photoGroup}>
-                  <h3 className={styles.photoGroupTitle}>{g.title}</h3>
-                  <div className={styles.photos}>
-                    {g.photos.map((p) => (
-                      <button key={p.src} type="button" className={styles.photo} onClick={() => openPhoto(p)}>
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={p.src} alt={p.alt} loading="lazy" />
-                      </button>
-                    ))}
-                  </div>
-                </section>
               ))}
             </div>
             <nav className={styles.sheetNav} aria-label="Chapters">
