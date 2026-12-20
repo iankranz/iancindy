@@ -43,9 +43,20 @@ type Active = {
   startY: number
   base: Move
   scale: number // px per % of bed width
+  startScroll: number
+  // How far the item may travel, in % of bed width: anywhere on screen
+  // across, anywhere from the top of the page to the bottom of the bed down
+  limits: { minX: number; maxX: number; minY: number; maxY: number }
+  lastX: number
+  lastY: number
   lifted: boolean
   timer: number | null
+  scrollRaf: number | null
 }
+
+// Dragging this close to the top or bottom of the screen scrolls the page
+const EDGE_PX = 64
+const EDGE_SPEED = 14
 
 export function useBedDrag(bedRef: React.RefObject<HTMLElement | null>) {
   const [moves, setMoves] = useState<Moves>({ narrow: {}, wide: {} })
@@ -103,6 +114,7 @@ export function useBedDrag(bedRef: React.RefObject<HTMLElement | null>) {
     const a = active.current
     if (!a) return
     if (a.timer) window.clearTimeout(a.timer)
+    if (a.scrollRaf) cancelAnimationFrame(a.scrollRaf)
     active.current = null
     delete a.el.dataset.lifted
     if (!a.lifted) return
@@ -119,22 +131,47 @@ export function useBedDrag(bedRef: React.RefObject<HTMLElement | null>) {
     })
   }
 
+  const place = (a: Active) => {
+    const { minX, maxX, minY, maxY } = a.limits
+    const mx = a.lastX - a.startX
+    const my = a.lastY - a.startY + (window.scrollY - a.startScroll)
+    const dx = Math.max(minX, Math.min(maxX, a.base.dx + mx / a.scale))
+    const dy = Math.max(minY, Math.min(maxY, a.base.dy + my / a.scale))
+    a.el.style.setProperty('--dx', dx.toFixed(2))
+    a.el.style.setProperty('--dy', dy.toFixed(2))
+  }
+
   const handlers = (id: string) => ({
     onPointerDown: (e: ReactPointerEvent<HTMLElement>) => {
       if (e.button !== 0 || active.current) return
       const bed = bedRef.current
       if (!bed) return
       const el = e.currentTarget
+      const base = moves[layout][id] ?? { dx: 0, dy: 0, z: 0 }
+      const bedRect = bed.getBoundingClientRect()
+      const scale = bedRect.width / 100
+      const r = el.getBoundingClientRect()
+      const vw = document.documentElement.clientWidth
       const a: Active = {
         id,
         el,
         pointerId: e.pointerId,
         startX: e.clientX,
         startY: e.clientY,
-        base: moves[layout][id] ?? { dx: 0, dy: 0, z: 0 },
-        scale: bed.getBoundingClientRect().width / 100,
+        base,
+        scale,
+        startScroll: window.scrollY,
+        limits: {
+          minX: base.dx - r.left / scale,
+          maxX: base.dx + (vw - r.right) / scale,
+          minY: base.dy - (r.top + window.scrollY) / scale,
+          maxY: base.dy + (bedRect.bottom - r.bottom) / scale,
+        },
+        lastX: e.clientX,
+        lastY: e.clientY,
         lifted: false,
         timer: null,
+        scrollRaf: null,
       }
       active.current = a
       if (e.pointerType === 'touch') {
@@ -159,11 +196,25 @@ export function useBedDrag(bedRef: React.RefObject<HTMLElement | null>) {
         lift(a)
       }
       if (!a.el.hasPointerCapture(e.pointerId)) a.el.setPointerCapture(e.pointerId)
-      const bedH = (bedRef.current?.getBoundingClientRect().height ?? 0) / a.scale
-      const dx = Math.max(-60, Math.min(60, a.base.dx + mx / a.scale))
-      const dy = Math.max(-bedH, Math.min(bedH, a.base.dy + my / a.scale))
-      a.el.style.setProperty('--dx', dx.toFixed(2))
-      a.el.style.setProperty('--dy', dy.toFixed(2))
+      a.lastX = e.clientX
+      a.lastY = e.clientY
+      place(a)
+      // Near the top or bottom edge, keep scrolling while the finger rests there
+      if (!a.scrollRaf) {
+        const tick = () => {
+          if (active.current !== a) return
+          const y = a.lastY
+          const v = y < EDGE_PX ? -EDGE_SPEED : y > window.innerHeight - EDGE_PX ? EDGE_SPEED : 0
+          if (v) {
+            window.scrollBy(0, v)
+            place(a)
+            a.scrollRaf = requestAnimationFrame(tick)
+          } else {
+            a.scrollRaf = null
+          }
+        }
+        tick()
+      }
     },
     onPointerUp: () => finish(true),
     onPointerCancel: () => finish(true),
