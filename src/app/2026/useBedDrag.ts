@@ -158,7 +158,9 @@ export function useBedDrag(bedRef: React.RefObject<HTMLElement | null>, editing 
       }
       if (!a.el.hasPointerCapture(e.pointerId)) a.el.setPointerCapture(e.pointerId)
       a.el.style.setProperty('--dx', (a.base.dx + mx / a.scale).toFixed(2))
-      a.el.style.setProperty('--dy', (a.base.dy + my / a.scale).toFixed(2))
+      // Never above the top of the bed, where it couldn't be scrolled back to
+      const minDy = -a.el.offsetTop / a.scale
+      a.el.style.setProperty('--dy', Math.max(minDy, a.base.dy + my / a.scale).toFixed(2))
     },
     onPointerUp: () => finish(true),
     onPointerCancel: () => finish(true),

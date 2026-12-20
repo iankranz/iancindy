@@ -55,6 +55,8 @@
 
 .bedWrap {
   container: bed / inline-size;
+  /* Sideways drags on empty bed slide it (useBedPan); up and down scrolls */
+  touch-action: pan-y;
   max-width: 1200px;
   margin: 0 auto;
 }
@@ -62,6 +64,7 @@
 .bed {
   position: relative;
   height: calc(var(--bed-hn) * 1cqw);
+  transform: translateX(calc(var(--pan, 0) * 1cqw));
 }
 
 .lights {
@@ -172,11 +175,13 @@ button.item:focus-visible {
   padding: 0 clamp(16px, 4vw, 48px);
   display: flex;
   justify-content: center;
+  gap: 8px;
   pointer-events: none;
 }
 
 .tidyButton {
   pointer-events: auto;
+  white-space: nowrap;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
   min-height: 44px;
   padding: 0 18px;

@@ -13,6 +13,7 @@ import { openFrontDoor } from './FrontDoor'
 import Lightbox from './Lightbox'
 import Slideshow, { type Slide } from './Slideshow'
 import { useBedDrag, type Layout, type Move } from './useBedDrag'
+import { useBedPan } from './useBedPan'
 import styles from './page.module.css'
 
 /** CSS variables that place an item on the bed in both layouts. */
@@ -70,6 +71,8 @@ export default function DuvetRecap() {
   const bedRef = useRef<HTMLDivElement>(null)
   const editing = useEditing()
   const drag = useBedDrag(bedRef, editing)
+  const sheetRef = useRef<HTMLDivElement>(null)
+  const pan = useBedPan(bedRef, sheetRef)
   const sel = (id: string) => (editing && drag.selected === id ? { 'data-selected': true } : {})
   // In the editor a tap only selects; nothing opens or navigates
   const guard = (e: React.MouseEvent) => {
@@ -78,10 +81,11 @@ export default function DuvetRecap() {
 
   return (
     <>
-      <div ref={bedRef} className={styles.bedWrap}>
+      <div ref={bedRef} className={styles.bedWrap} {...pan.handlers}>
         <div
+          ref={sheetRef}
           className={styles.bed}
-          style={{ '--bed-hn': BED_HEIGHT.narrow, '--bed-hw': BED_HEIGHT.wide } as CSSProperties}
+          style={{ '--bed-hn': BED_HEIGHT.narrow, '--bed-hw': BED_HEIGHT.wide, ...pan.style } as CSSProperties}
         >
           <Lights />
           {DECOR.map((d) => (
@@ -159,9 +163,21 @@ export default function DuvetRecap() {
         />
       )}
       <div className={styles.tidy}>
+        {pan.panned && (
+          <button type="button" className={styles.tidyButton} onClick={pan.recenter}>
+            Recenter
+          </button>
+        )}
         {!editing && drag.hasMoves && (
-          <button type="button" className={styles.tidyButton} onClick={drag.reset}>
-            Make the bed (put everything back)
+          <button
+            type="button"
+            className={styles.tidyButton}
+            onClick={() => {
+              drag.reset()
+              pan.recenter()
+            }}
+          >
+            Make the bed
           </button>
         )}
       </div>
