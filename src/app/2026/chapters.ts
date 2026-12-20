@@ -286,5 +286,56 @@ export const CHAPTERS: Chapter[] = [
 /** Things on the bed that aren't a chapter, for a lived-in look. */
 export const DECOR: (BedObject & { id: string })[] = []
 
+/** Things on the bed that go somewhere instead of opening a chapter. */
+export type BedLink = BedObject & {
+  id: string
+  label: string
+  /** A page to open, or 'front-door' to bring back the welcome flipbook */
+  to: string
+}
+
+export const LINKS: BedLink[] = [
+  {
+    id: 'card-2023',
+    label: '2023 card',
+    to: '/2023',
+    src: `${OBJ}/card-2023.webp`,
+    aspect: 760 / 557,
+    alt: 'Our 2023 holiday card. Opens the 2023 site',
+    narrow: { x: 4, y: 240, w: 44, r: -4 },
+    wide: { x: 38, y: 64, w: 13, r: -4 },
+  },
+  {
+    id: 'card-2024',
+    label: '2024 card',
+    to: '/2024',
+    src: `${OBJ}/card-2024.webp`,
+    aspect: 547 / 760,
+    alt: 'Our 2024 holiday card. Opens the 2024 site',
+    narrow: { x: 58, y: 236, w: 30, r: 5 },
+    wide: { x: 54, y: 61, w: 8.5, r: 5 },
+  },
+  {
+    id: 'card-2025',
+    label: '2025 card',
+    to: '/2025',
+    src: `${OBJ}/card-2025.webp`,
+    aspect: 559 / 760,
+    alt: 'Our 2025 holiday card. Opens the 2025 site',
+    narrow: { x: 8, y: 290, w: 30, r: -3 },
+    wide: { x: 66, y: 62, w: 8.5, r: -3 },
+  },
+  {
+    id: 'polaroid-2026',
+    label: 'this year’s card',
+    to: 'front-door',
+    src: `${OBJ}/polaroid-2026.webp`,
+    aspect: 467 / 560,
+    alt: 'A polaroid of this year’s card photo. Shows the welcome again',
+    narrow: { x: 54, y: 292, w: 28, r: 6 },
+    wide: { x: 78, y: 62, w: 8, r: 6 },
+  },
+]
+
 /** Bed height in % of its width, per layout. */
-export const BED_HEIGHT = { narrow: 238, wide: 70 }
+export const BED_HEIGHT = { narrow: 345, wide: 90 }
