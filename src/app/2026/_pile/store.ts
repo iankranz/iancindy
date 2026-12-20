@@ -95,5 +95,5 @@ const SAMPLES: PileItem[] = [
   { id: 's2', kind: 'object', name: 'Priya', text: 'found this on the beach', image: '/images/2026/objects/shell.webp', aspect: 380 / 243, createdAt: 2 },
   { id: 's3', kind: 'polaroid', name: 'Sam', text: 'band reunion tour', image: '/images/optimized/holiday2026/DSCF2512-1200.webp', createdAt: 3 },
   { id: 's4', kind: 'tag', name: 'Dan', text: 'Kili next year? I’m in.', createdAt: 4 },
-  { id: 's5', kind: 'object', name: 'Jess', text: 'my 2026 in one mug', image: '/images/2026/objects/mug.webp', aspect: 323 / 380, createdAt: 5 },
+  { id: 's5', kind: 'object', name: 'Jess', text: 'champagne for the next one', image: '/images/2026/objects/champagne.webp', aspect: 492 / 275, createdAt: 5 },
 ]
