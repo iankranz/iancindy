@@ -19,7 +19,7 @@ const LIFT_MS = 700
 
 /**
  * The flipbook from the coming-soon page, laid over the card until the
- * visitor taps "Take a peek". Links with a hash (like #admin=…) skip it.
+ * visitor taps "Enter". Links with a hash (like #layout) skip it.
  */
 export default function FrontDoor() {
   const [state, setState] = useState<'open' | 'leaving' | 'gone'>('open')
@@ -73,7 +73,7 @@ export default function FrontDoor() {
       <div className={styles.doorContent}>
         <div className={styles.doorPanel}>
           <p className={styles.doorMessage}>
-            Hi! 2026 was a big one, so we spread it all out on the bed. Come take a look.
+            Happy holidays! 2026 was a big one, come take a look.
           </p>
           <button
             type="button"
@@ -83,7 +83,7 @@ export default function FrontDoor() {
               setState('leaving')
             }}
           >
-            Take a peek
+            Enter
           </button>
         </div>
       </div>
