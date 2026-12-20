@@ -184,8 +184,9 @@ export default function DuvetRecap() {
       <ChapterSheet
         chapter={chapter}
         onClose={() => setOpenId(null)}
-        onPrev={index > 0 ? () => setOpenId(CHAPTERS[index - 1].id) : undefined}
-        onNext={index < CHAPTERS.length - 1 ? () => setOpenId(CHAPTERS[index + 1].id) : undefined}
+        prev={index > 0 ? CHAPTERS[index - 1] : undefined}
+        next={index < CHAPTERS.length - 1 ? CHAPTERS[index + 1] : undefined}
+        onGo={setOpenId}
       />
     </>
   )
@@ -213,13 +214,15 @@ function Lights() {
 function ChapterSheet({
   chapter,
   onClose,
-  onPrev,
-  onNext,
+  prev,
+  next,
+  onGo,
 }: {
   chapter: Chapter | null
   onClose: () => void
-  onPrev?: () => void
-  onNext?: () => void
+  prev?: Chapter
+  next?: Chapter
+  onGo: (id: string) => void
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const bodyRef = useRef<HTMLDivElement>(null)
@@ -293,12 +296,24 @@ function ChapterSheet({
               ))}
             </div>
             <nav className={styles.sheetNav} aria-label="Chapters">
-              <button type="button" onClick={onPrev} disabled={!onPrev}>
-                ← Back
-              </button>
-              <button type="button" onClick={onNext} disabled={!onNext}>
-                Next →
-              </button>
+              {prev ? (
+                <button type="button" onClick={() => onGo(prev.id)} aria-label={`Previous: ${prev.title}`}>
+                  <span aria-hidden="true">←</span>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={prev.object.src} alt="" draggable={false} />
+                </button>
+              ) : (
+                <span />
+              )}
+              {next ? (
+                <button type="button" onClick={() => onGo(next.id)} aria-label={`Next: ${next.title}`}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={next.object.src} alt="" draggable={false} />
+                  <span aria-hidden="true">→</span>
+                </button>
+              ) : (
+                <span />
+              )}
             </nav>
           </div>
         )}
