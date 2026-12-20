@@ -473,28 +473,10 @@ button.item:focus-visible {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  gap: clamp(12px, 2vmin, 24px);
+  align-items: center;
   padding: clamp(12px, 2vmin, 24px);
   padding-bottom: 96px;
   pointer-events: none;
-}
-
-.doorTitle {
-  display: flex;
-  flex-direction: column;
-  gap: clamp(8px, 2vmin, 24px);
-  margin: 0;
-  font-family: var(--font-anybody), sans-serif;
-  font-weight: 900;
-  font-stretch: 150%;
-  fill: var(--red);
-}
-
-.doorWord {
-  display: block;
-  width: 100%;
-  height: 20vh;
-  overflow: visible;
 }
 
 .doorPanel {
@@ -537,14 +519,6 @@ button.item:focus-visible {
 
 /* Phones: chunkier words and a stacked panel, clear of the pause button */
 @media (max-aspect-ratio: 7/10) {
-  .doorTitle {
-    font-stretch: 75%;
-  }
-
-  .doorWord {
-    height: 30vw;
-  }
-
   .doorPanel {
     flex-direction: column;
     align-items: stretch;
