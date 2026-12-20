@@ -2,8 +2,6 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { BED_HEIGHT, CHAPTERS, DECOR, type BedObject, type Chapter } from './chapters'
-import JapanTicket from './JapanTicket'
-import { FantasyCard, FilmRoll } from './Stickers'
 import { useBedDrag } from './useBedDrag'
 import { placeVisitors } from './_pile/placement'
 import { usePile } from './_pile/usePile'
@@ -30,9 +28,6 @@ function spotVars(o: Pick<BedObject, 'narrow' | 'wide'>): CSSProperties {
 }
 
 function ObjectArt({ o }: { o: BedObject }) {
-  if (o.src === 'japan-ticket') return <JapanTicket />
-  if (o.src === 'fantasy-card') return <FantasyCard />
-  if (o.src === 'film-roll') return <FilmRoll />
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
@@ -271,12 +266,26 @@ function ChapterSheet({
                 </figure>
               ))}
               {chapter.photos.length === 0 &&
+                !chapter.photoGroups &&
                 Array.from({ length: chapter.photoSlots }, (_, i) => (
                   <div key={i} className={`${styles.photo} ${styles.photoSlot}`}>
                     Photo coming soon
                   </div>
                 ))}
             </div>
+            {chapter.photoGroups?.map((g) => (
+              <section key={g.title} className={styles.photoGroup}>
+                <h3 className={styles.photoGroupTitle}>{g.title}</h3>
+                <div className={styles.photos}>
+                  {g.photos.map((p) => (
+                    <figure key={p.src} className={styles.photo}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={p.src} alt={p.alt} loading="lazy" />
+                    </figure>
+                  ))}
+                </div>
+              </section>
+            ))}
           </div>
           <nav className={styles.sheetNav} aria-label="Chapters">
             <button type="button" onClick={onPrev} disabled={!onPrev}>

@@ -143,8 +143,7 @@ button.item:focus-visible {
   width: 100%;
   height: auto;
   pointer-events: none;
-  filter: drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff)
-    drop-shadow(0 -2px 0 #fff) drop-shadow(0 8px 10px rgba(0, 0, 0, 0.22));
+  /* The renders carry their own soft shadow */
 }
 
 .label {
@@ -594,53 +593,6 @@ button.item:focus-visible {
   outline-offset: 2px;
 }
 
-/* ---------- Japan ticket (illustrated stand-in) ---------- */
-
-.ticket {
-  container-type: inline-size;
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  aspect-ratio: 360 / 150;
-  background: #fff;
-  border-radius: 3cqw;
-  overflow: hidden;
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.18);
-  text-align: left;
-}
-
-.ticketStripe {
-  height: 9cqw;
-  background: #0f8a4a;
-}
-
-.ticketBody {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 4cqw 6cqw;
-}
-
-.ticketMeta {
-  font-size: 4.2cqw;
-  font-weight: 600;
-  color: #0f7a40;
-}
-
-.ticketRoute {
-  font-family: var(--font-anybody), sans-serif;
-  font-weight: 900;
-  font-stretch: 130%;
-  font-size: 7.4cqw;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-.ticketFoot {
-  font-size: 4.4cqw;
-}
-
 /* ---------- Chapter sheet ----------
    A bottom sheet on phones, a centred card on bigger screens. */
 
@@ -817,6 +769,21 @@ button.item:focus-visible {
   display: block;
 }
 
+.photoGroup {
+  margin-top: 22px;
+}
+
+.photoGroupTitle {
+  margin: 0;
+  font-family: var(--font-hand), cursive;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.photoGroup .photos {
+  margin-top: 8px;
+}
+
 .photoSlot {
   display: grid;
   place-items: center;
@@ -881,11 +848,3 @@ button.item:focus-visible {
   font-size: 20px;
 }
 
-/* Drawn keepsakes */
-.memento {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.22));
-}
