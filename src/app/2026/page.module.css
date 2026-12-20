@@ -400,26 +400,41 @@ button.item:focus-visible {
 
 .sheetNav {
   flex: none;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
   border-top: 1px solid #eee;
 }
 
+/* A small copy of the neighbouring chapter's object, with its arrow */
 .sheetNav button {
-  min-height: 48px;
-  border-radius: 24px;
-  border: 2px solid var(--ink);
-  background: #fff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
   color: var(--ink);
-  font: 600 15px var(--font-inter), system-ui, sans-serif;
+  font: 600 22px var(--font-inter), system-ui, sans-serif;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.sheetNav button:disabled {
-  opacity: 0.35;
-  cursor: default;
+.sheetNav img {
+  width: 56px;
+  height: 48px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.18));
+  transition: transform 150ms ease;
+}
+
+@media (hover: hover) {
+  .sheetNav button:hover img {
+    transform: scale(1.08) rotate(-3deg);
+  }
 }
 
 /* ---------- Footer ---------- */
