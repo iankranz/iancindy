@@ -251,6 +251,8 @@ export const CHAPTERS: Chapter[] = [
     photos: [
       { src: `${PH}/florida/01.webp`, alt: 'Lunch on the dock with family, shot on film' },
       { src: `${PH}/florida/02.webp`, alt: 'Shells from the beach laid out on a towel' },
+      { src: `${PH}/florida/03.webp`, alt: 'Cindy hugs Ian from behind on a beach chair, shot on black-and-white film' },
+      { src: `${PH}/florida/04.webp`, alt: 'Family on a pontoon boat, shot on film' },
     ],
     photoSlots: 0,
     object: {
