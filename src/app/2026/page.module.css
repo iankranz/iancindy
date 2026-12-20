@@ -15,7 +15,7 @@
   background-position: center top;
   color: var(--ink);
   font-family: var(--font-inter), system-ui, sans-serif;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* ---------- Header ---------- */
@@ -160,17 +160,24 @@ button.item:focus-visible {
   border-radius: 999px;
 }
 
-/* Shown once something has been moved */
+/* Shown once something has been moved. Sticks to the bottom of the screen
+   while the bed scrolls by, then settles under it. */
 .tidy {
+  position: sticky;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 1200;
   max-width: 1200px;
   min-height: 48px;
   margin: 0 auto;
   padding: 0 clamp(16px, 4vw, 48px);
   display: flex;
   justify-content: center;
+  pointer-events: none;
 }
 
 .tidyButton {
+  pointer-events: auto;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
   min-height: 44px;
   padding: 0 18px;
   border-radius: 22px;
