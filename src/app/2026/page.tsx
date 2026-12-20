@@ -52,7 +52,7 @@ export default function Holiday2026() {
           <StretchedWord word="2026" className={styles.yearWord} />
         </h1>
         <p className={styles.intro}>
-          Our year, spread out on the bed. Tap anything to open it, or hold and drag to move it around.
+          Tap to open. Drag to move.
         </p>
       </header>
 

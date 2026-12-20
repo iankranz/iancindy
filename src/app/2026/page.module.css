@@ -393,8 +393,8 @@ button.item:focus-visible {
 
 @media (min-width: 700px) {
   .sheet {
-    width: min(560px, calc(100% - 48px));
-    max-height: min(86dvh, 820px);
+    width: min(760px, calc(100% - 48px));
+    max-height: 92dvh;
     margin: auto;
     border-radius: 20px;
   }
@@ -461,9 +461,16 @@ button.item:focus-visible {
   padding: 0 20px 20px;
 }
 
+.sheetHead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 16px;
+}
+
 .sheetObject {
-  width: min(55%, 220px);
-  margin: 4px auto 12px;
+  flex: none;
+  width: 64px;
 }
 
 .sheetTitle {
@@ -471,7 +478,7 @@ button.item:focus-visible {
   font-family: var(--font-anybody), sans-serif;
   font-weight: 900;
   font-stretch: 130%;
-  font-size: clamp(30px, 8vw, 40px);
+  font-size: clamp(28px, 7vw, 36px);
   line-height: 1.05;
   color: var(--red);
 }
@@ -489,11 +496,6 @@ button.item:focus-visible {
   line-height: 1.5;
 }
 
-.placeholderText {
-  color: #8a6d00;
-  font-style: italic;
-}
-
 .tidbit {
   display: inline-block;
   margin: 12px 8px 0 0;
@@ -506,61 +508,106 @@ button.item:focus-visible {
   transform: rotate(-1.5deg);
 }
 
-.photos {
-  /* Masonry columns, so every photo keeps its own shape (no cropping) */
-  columns: 2;
-  column-gap: 10px;
-  margin-top: 16px;
+/* ---------- Chapter slideshow ---------- */
+
+.slideshow {
+  margin: 0 -12px;
 }
 
-.photo {
-  display: block;
+.slides {
+  position: relative;
+  height: min(55dvh, 600px);
+  cursor: zoom-in;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.slide,
+.slideVisible {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  margin: 0 0 10px;
+  height: 100%;
+  object-fit: contain;
+  transition: opacity 500ms ease;
+}
+
+.slide {
+  opacity: 0;
+}
+
+.slideGroup {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #fff;
+  font-family: var(--font-hand), cursive;
+  font-size: 17px;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.slideControls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px 0;
+}
+
+.slideControls > button {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 22px;
+  background: none;
+  color: var(--ink);
+  font: 700 18px var(--font-inter), system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.slideDots {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.dot,
+.dotOn {
+  width: 22px;
+  height: 22px;
   padding: 0;
   border: 0;
-  cursor: zoom-in;
-  break-inside: avoid;
-  border-radius: 10px;
-  overflow: hidden;
-  background: #eee;
+  background: none;
+  cursor: pointer;
 }
 
-.photo:first-child {
-  column-span: all;
-}
-
-.photo img {
-  width: 100%;
-  height: auto;
+.dot::after,
+.dotOn::after {
+  content: '';
   display: block;
+  width: 8px;
+  height: 8px;
+  margin: auto;
+  border-radius: 50%;
+  background: #ccc;
 }
 
-.photoGroup {
-  margin-top: 22px;
+.dotOn::after {
+  background: var(--red);
 }
 
-.photoGroupTitle {
-  margin: 0;
-  font-family: var(--font-hand), cursive;
-  font-size: 20px;
-  font-weight: 600;
+.slideControls button:focus-visible {
+  outline: 3px solid #1d4fd8;
+  outline-offset: 1px;
 }
 
-.photoGroup .photos {
-  margin-top: 8px;
-}
-
-.photoSlot {
-  aspect-ratio: 4 / 5;
-  display: grid;
-  place-items: center;
-  border: 2px dashed #c9b26a;
-  background: #fffbea;
-  color: #8a6d00;
-  font-size: 14px;
-  font-weight: 600;
-}
 
 .sheetNav {
   flex: none;
