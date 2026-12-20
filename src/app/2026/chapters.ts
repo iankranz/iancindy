@@ -84,11 +84,8 @@ export const CHAPTERS: Chapter[] = [
       { src: `${PH}/engagement/02.webp`, alt: 'Cindy shows off the ring in Iceland' },
       { src: `${PH}/engagement/03.webp`, alt: 'A champagne toast at home' },
       { src: `${PH}/engagement/04.webp`, alt: 'The ring in its box' },
-      { src: `${PH}/engagement/05.webp`, alt: 'Close-up of the ring' },
-      { src: `${PH}/engagement/06.webp`, alt: 'The ring on the sidewalk walk home' },
-      { src: `${PH}/engagement/07.webp`, alt: 'The ring next to a wedding band' },
-      { src: `${PH}/engagement/08.webp`, alt: 'The first sketch of the ring' },
-      { src: `${PH}/engagement/09.webp`, alt: 'Renders of the ring design' },
+      { src: `${PH}/engagement/05.webp`, alt: 'The first sketch of the ring' },
+      { src: `${PH}/engagement/06.webp`, alt: 'Renders of the ring design' },
     ],
     photoSlots: 0,
     object: {
@@ -114,11 +111,11 @@ export const CHAPTERS: Chapter[] = [
     ],
     photoSlots: 0,
     object: {
-      src: `${OBJ}/medal.webp`,
-      aspect: 262 / 380,
-      alt: 'Kilimanjaro summit medal, 5895 m',
-      narrow: { x: 62, y: 2, w: 17, r: -8 },
-      wide: { x: 27, y: 3, w: 7.7, r: -10 },
+      src: `${OBJ}/kilimanjaro.webp`,
+      aspect: 435 / 339,
+      alt: 'Kilimanjaro summit medal next to Cindy’s yellow Altezza camp mug',
+      narrow: { x: 58, y: 2, w: 34, r: -6 },
+      wide: { x: 25, y: 3, w: 15.6, r: -6 },
     },
   },
   {
@@ -137,10 +134,10 @@ export const CHAPTERS: Chapter[] = [
     photoSlots: 0,
     object: {
       src: `${OBJ}/champagne.webp`,
-      aspect: 383 / 136,
-      alt: 'A bottle of champagne',
-      narrow: { x: 30, y: 46, w: 40, r: -20 },
-      wide: { x: 46, y: 9, w: 18, r: -22 },
+      aspect: 492 / 275,
+      alt: 'A bottle of Veuve Clicquot',
+      narrow: { x: 4, y: 48, w: 39, r: -6 },
+      wide: { x: 43, y: 8, w: 17.6, r: -6 },
     },
   },
   {
@@ -155,11 +152,11 @@ export const CHAPTERS: Chapter[] = [
     ],
     photoSlots: 0,
     object: {
-      src: `${OBJ}/santa-hat.webp`,
-      aspect: 98 / 116,
-      alt: 'A red Santa hat',
-      narrow: { x: 6, y: 62, w: 22, r: 10 },
-      wide: { x: 68, y: 3, w: 10, r: 10 },
+      src: `${OBJ}/field-day.webp`,
+      aspect: 570 / 526,
+      alt: 'An orange Ultra-Star frisbee and a Clincher softball',
+      narrow: { x: 52, y: 40, w: 44, r: 6 },
+      wide: { x: 63, y: 3, w: 20.4, r: 6 },
     },
   },
   {
@@ -177,7 +174,7 @@ export const CHAPTERS: Chapter[] = [
       src: `${OBJ}/drumsticks.webp`,
       aspect: 656 / 168,
       alt: 'A pair of hickory drumsticks',
-      narrow: { x: 38, y: 74, w: 52, r: -12 },
+      narrow: { x: 4, y: 80, w: 52, r: -12 },
       wide: { x: 60, y: 30, w: 23.5, r: -14 },
     },
   },
@@ -287,16 +284,7 @@ export const CHAPTERS: Chapter[] = [
 ]
 
 /** Things on the bed that aren't a chapter, for a lived-in look. */
-export const DECOR: (BedObject & { id: string })[] = [
-  {
-    id: 'mug',
-    src: `${OBJ}/mug.webp`,
-    aspect: 323 / 380,
-    alt: 'Cindy’s Kilimanjaro camp mug',
-    narrow: { x: 74, y: 34, w: 18, r: 14 },
-    wide: { x: 36, y: 5, w: 8.2, r: 14 },
-  },
-]
+export const DECOR: (BedObject & { id: string })[] = []
 
 /** Bed height in % of its width, per layout. */
 export const BED_HEIGHT = { narrow: 238, wide: 70 }
