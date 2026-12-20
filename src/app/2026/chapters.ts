@@ -56,6 +56,7 @@ export const CHAPTERS: Chapter[] = [
     when: null,
     caption: null,
     photos: [
+      { src: `${PH}/ski/05.webp`, alt: 'The whole ski crew under snowy trees on a bluebird day' },
       { src: `${PH}/ski/01.webp`, alt: 'Cindy and friends on skis above the clouds' },
       { src: `${PH}/ski/02.webp`, alt: 'Cindy and a friend in helmets and goggles at the lodge' },
       { src: `${PH}/ski/03.webp`, alt: 'Riding the chairlift on a bluebird day' },
