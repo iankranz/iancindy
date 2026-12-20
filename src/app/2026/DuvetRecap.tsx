@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { BED_HEIGHT, CHAPTERS, DECOR, type BedObject, type Chapter } from './chapters'
+import { BED_HEIGHT, CHAPTERS, DECOR, LINKS, type BedObject, type Chapter } from './chapters'
+import { openFrontDoor } from './FrontDoor'
 import styles from './page.module.css'
 
 /** CSS variables that place an item on the bed in both layouts. */
@@ -62,6 +63,26 @@ export default function DuvetRecap() {
               <span className={styles.label}>{c.label}</span>
             </button>
           ))}
+          {LINKS.map((l) =>
+            l.to === 'front-door' ? (
+              <button
+                key={l.id}
+                type="button"
+                className={styles.item}
+                style={spotVars(l)}
+                onClick={openFrontDoor}
+                aria-label={l.alt}
+              >
+                <ObjectArt o={l} />
+                <span className={styles.label}>{l.label}</span>
+              </button>
+            ) : (
+              <a key={l.id} className={styles.item} style={spotVars(l)} href={l.to} aria-label={l.alt}>
+                <ObjectArt o={l} />
+                <span className={styles.label}>{l.label}</span>
+              </a>
+            )
+          )}
         </div>
       </div>
       <ChapterSheet
