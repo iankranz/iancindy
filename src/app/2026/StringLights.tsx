@@ -25,47 +25,65 @@ const ROUTES: Record<Layout, { aspect: number; points: Pt[] }> = {
   wide: {
     aspect: 1.38,
     points: [
-      [-20, 40], [60, 50], [110, 90], [150, 60], [120, 30], [85, 55], [110, 110],
-      [250, 55], [400, 70], [550, 45], [700, 70], [850, 50],
-      [940, 70], [985, 110], [960, 150], [920, 120], [950, 90],
-      [960, 230], [930, 320],
-      [880, 390], [900, 450], [960, 430], [950, 370], [880, 380],
-      [760, 470], [600, 440], [450, 420],
-      [340, 390], [280, 430], [320, 480], [380, 450], [350, 400],
-      [250, 520], [120, 620], [60, 760],
-      [160, 900], [380, 960], [600, 930], [800, 975], [1000, 960], [1030, 950],
+      [-20, 30], [130, 48], [280, 62], [440, 42], [600, 64], [760, 44], [900, 60],
+      [965, 120], [950, 230], [910, 330],
+      [870, 420], [930, 470], [975, 410], [920, 370],
+      [790, 470], [620, 450], [460, 430],
+      [360, 420], [300, 470], [350, 520], [400, 465],
+      [290, 560], [150, 650], [70, 780],
+      [170, 900], [380, 960], [600, 930], [800, 975], [1030, 955],
     ],
   },
   narrow: {
     aspect: 4.9,
     points: [
-      [-20, 20], [150, 30], [300, 15], [450, 35], [600, 18], [750, 32], [880, 22],
-      [960, 45], [930, 70], [890, 52], [925, 32],
-      [900, 110], [700, 160], [400, 170], [150, 200],
-      [60, 240], [100, 270], [150, 245], [110, 215], [60, 260],
-      [80, 330], [300, 380], [600, 400], [880, 430],
-      [950, 470], [910, 500], [860, 475], [900, 445], [960, 500],
-      [850, 560], [500, 600], [200, 640], [60, 700],
-      [40, 760], [100, 790], [140, 760], [90, 730], [50, 790],
-      [150, 860], [450, 900], [750, 930], [950, 980], [1030, 990],
+      [-20, 20], [160, 32], [320, 18], [480, 34], [640, 20], [800, 34], [940, 55],
+      [920, 110], [700, 160], [400, 172], [160, 200],
+      [70, 250], [110, 290], [170, 255], [110, 225],
+      [90, 330], [300, 380], [600, 400], [860, 430],
+      [930, 480], [880, 520], [830, 480], [890, 450],
+      [820, 570], [500, 605], [200, 645], [70, 710],
+      [60, 770], [120, 800], [160, 765], [100, 740],
+      [160, 860], [450, 900], [750, 930], [1030, 990],
     ],
   },
 }
 
-/** Catmull-Rom curve through the points, sampled finely. */
-function sample(points: Pt[], steps = 16): Pt[] {
+/**
+ * A smooth curve through the points, worked out at the canvas's real
+ * proportions so it doesn't kink when stretched. Centripetal Catmull-Rom
+ * (no loops or overshoots between points), plus a little droop in the
+ * middle of every span, like a real strand hanging between hooks.
+ */
+function sample(points: Pt[], aspect: number, steps = 24): Pt[] {
+  const P = points.map(([x, y]) => [x, y * aspect] as Pt)
   const out: Pt[] = []
-  for (let i = 0; i < points.length - 1; i++) {
-    const p0 = points[Math.max(0, i - 1)]
-    const [p1, p2] = [points[i], points[i + 1]]
-    const p3 = points[Math.min(points.length - 1, i + 2)]
+  const knot = (a: Pt, b: Pt) => Math.sqrt(Math.hypot(b[0] - a[0], b[1] - a[1])) || 1e-3
+  for (let i = 0; i < P.length - 1; i++) {
+    const p1 = P[i]
+    const p2 = P[i + 1]
+    // Mirror the ends so the first and last spans curve too
+    const p0 = P[i - 1] ?? [2 * p1[0] - p2[0], 2 * p1[1] - p2[1]]
+    const p3 = P[i + 2] ?? [2 * p2[0] - p1[0], 2 * p2[1] - p1[1]]
+    const t1 = knot(p0, p1)
+    const t2 = t1 + knot(p1, p2)
+    const t3 = t2 + knot(p2, p3)
+    const lerp = (a: Pt, b: Pt, ta: number, tb: number, t: number): Pt => {
+      const u = (t - ta) / (tb - ta)
+      return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]
+    }
+    const span = Math.hypot(p2[0] - p1[0], p2[1] - p1[1])
     for (let k = 0; k < steps; k++) {
-      const t = k / steps
-      const t2 = t * t
-      const t3 = t2 * t
-      const f = (a: number, b: number, c: number, d: number) =>
-        0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3)
-      out.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])])
+      const t = t1 + ((t2 - t1) * k) / steps
+      const a1 = lerp(p0, p1, 0, t1, t)
+      const a2 = lerp(p1, p2, t1, t2, t)
+      const a3 = lerp(p2, p3, t2, t3, t)
+      const b1 = lerp(a1, a2, 0, t2, t)
+      const b2 = lerp(a2, a3, t1, t3, t)
+      const c = lerp(b1, b2, t1, t2, t)
+      // Gravity: the wire sags a bit between points, most in the middle
+      const sag = Math.sin((Math.PI * k) / steps) * span * 0.1
+      out.push([c[0], (c[1] + sag) / aspect])
     }
   }
   out.push(points[points.length - 1])
@@ -75,7 +93,7 @@ function sample(points: Pt[], steps = 16): Pt[] {
 /** The wire's path, and bulbs spaced evenly along it (by on-screen length). */
 function build(layout: Layout, points: Pt[] = ROUTES[layout].points) {
   const { aspect } = ROUTES[layout]
-  const line = sample(points)
+  const line = sample(points, aspect)
   const len = [0]
   for (let i = 1; i < line.length; i++) {
     const dx = line[i][0] - line[i - 1][0]
@@ -98,7 +116,8 @@ function build(layout: Layout, points: Pt[] = ROUTES[layout].points) {
     return {
       x: r(a[0] + (c[0] - a[0]) * t),
       y: r(a[1] + (c[1] - a[1]) * t),
-      tilt: r(Math.max(-35, Math.min(35, angle))),
+      // Bulbs mostly hang straight down, swinging a little with the wire
+      tilt: r(Math.max(-20, Math.min(20, angle * 0.5))),
       color: BULB_COLORS[b % BULB_COLORS.length],
     }
   })
