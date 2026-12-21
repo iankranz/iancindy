@@ -119,6 +119,11 @@
   transition: transform 700ms cubic-bezier(0.3, 1.25, 0.5, 1);
 }
 
+/* Someone else moved it: it slides over on its own */
+.bed .item[data-glide] {
+  transition: transform 900ms cubic-bezier(0.45, 0, 0.2, 1);
+}
+
 .item {
   pointer-events: auto;
   --x: var(--wx);
@@ -343,6 +348,7 @@ button.item:focus-visible {
   .sheet[data-closing]::backdrop,
   .sheetInner .sheetBody,
   .bed[data-tidying] .item,
+  .bed .item[data-glide],
   .page[data-glide],
   .page[data-glide] .canvas {
     animation: none;

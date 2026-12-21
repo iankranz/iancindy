@@ -1,11 +1,16 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { isSharedMoves, type SharedMoves } from './moves'
 import { useLayout, type Layout } from './useLayout'
 
 /**
- * Drag things around on the bed. Moves stay on this device only: they are
- * kept in localStorage and never sent anywhere.
+ * Drag things around on the bed. Everyone shares one arrangement: moves are
+ * sent to /api/moves, and we poll every few seconds so things other people
+ * move glide over to their new spots. "Make the bed" tidies it for everyone.
+ *
+ * The layout editor (/2026#layout) is the exception: its moves stay on this
+ * device, in localStorage, so drafting a layout never touches the shared bed.
  *
  * Offsets are in % of the bed's width (like item positions). Phones and
  * bigger screens keep separate arrangements because their layouts differ.
@@ -19,9 +24,11 @@ import { useLayout, type Layout } from './useLayout'
 export type Move = { dx: number; dy: number; z: number; dr?: number; dw?: number }
 type Moves = Record<Layout, Record<string, Move>>
 
-const STORAGE_KEY = 'holiday2026:moves'
-// The layout editor (/2026#layout) keeps its own draft so visitor moves stay separate
+// The layout editor (/2026#layout) keeps its draft on this device
 const EDITOR_KEY = 'holiday2026:layout-draft'
+const POLL_MS = 3000
+/** How long something someone else moved takes to glide over */
+export const GLIDE_MS = 900
 const SLOP_PX = 8
 /** Sent by useBedPan when a second finger turns a drag into a pinch. */
 export const PINCH_EVENT = 'holiday2026:pinch'
@@ -50,9 +57,31 @@ type Active = {
   lifted: boolean
 }
 
+/** Did anything (other than what's in our hand) move between a and b? */
+function changedIds(a: Record<string, Move>, b: Record<string, Move>, skip?: string) {
+  const ids = new Set([...Object.keys(a), ...Object.keys(b)])
+  return [...ids].filter((id) => id !== skip && (a[id]?.dx !== b[id]?.dx || a[id]?.dy !== b[id]?.dy))
+}
+
+async function post(body: object): Promise<SharedMoves | null> {
+  try {
+    const res = await fetch('/api/moves', { method: 'POST', body: JSON.stringify(body) })
+    const data = await res.json()
+    return isSharedMoves(data) ? data : null
+  } catch {
+    return null
+  }
+}
+
 export function useBedDrag(bedRef: React.RefObject<HTMLElement | null>, editing = false) {
-  const key = editing ? EDITOR_KEY : STORAGE_KEY
+  const key = EDITOR_KEY
   const [moves, setMoves] = useState<Moves>({ narrow: {}, wide: {} })
+  const movesRef = useRef(moves)
+  useEffect(() => {
+    movesRef.current = moves
+  })
+  const [gliding, setGliding] = useState<Set<string>>(new Set())
+  const pending = useRef(0) // our own requests in flight; skip polls meanwhile
   const layout = useLayout()
   const [selected, setSelected] = useState<string | null>(null)
   const active = useRef<Active | null>(null)
@@ -60,14 +89,79 @@ export function useBedDrag(bedRef: React.RefObject<HTMLElement | null>, editing 
   const topZ = useRef(100)
   const fingers = useRef(new Set<number>())
 
-  // Read saved moves after hydration so server and client markup match
+  /**
+   * Take the shared arrangement from the server. Anything someone else moved
+   * glides there; whatever we're holding right now stays in our hand.
+   */
+  const take = useCallback((data: SharedMoves, fromOthers: boolean) => {
+    const held = active.current?.id
+    const prev = movesRef.current
+    const next: Moves = { narrow: { ...data.narrow }, wide: { ...data.wide } }
+    for (const l of ['narrow', 'wide'] as const) {
+      if (held && prev[l][held]) next[l][held] = prev[l][held]
+      else if (held) delete next[l][held]
+    }
+    if (fromOthers) {
+      const moved = [...changedIds(prev.narrow, next.narrow, held), ...changedIds(prev.wide, next.wide, held)]
+      if (moved.length) {
+        setGliding(new Set(moved))
+        window.setTimeout(() => setGliding(new Set()), GLIDE_MS)
+      }
+    }
+    const zs = [...Object.values(next.narrow), ...Object.values(next.wide)].map((v) => v.z)
+    topZ.current = Math.max(topZ.current, 100, ...zs)
+    movesRef.current = next
+    setMoves(next)
+  }, [])
+
+  // The shared bed: load it, then keep up with everyone else
   useEffect(() => {
+    if (editing) return
+    let stop = false
+    let first = true
+    const poll = async () => {
+      if (document.hidden || pending.current || active.current) return
+      try {
+        const res = await fetch('/api/moves', { cache: 'no-store' })
+        const data = await res.json()
+        if (!stop && !pending.current && isSharedMoves(data)) take(data, !first)
+        first = false
+      } catch {
+        // Offline or the function is cold: try again next time
+      }
+    }
+    poll()
+    const timer = window.setInterval(poll, POLL_MS)
+    return () => {
+      stop = true
+      window.clearInterval(timer)
+    }
+  }, [editing, take])
+
+  // Shared moves go to the server; we show them straight away and settle on its answer
+  const send = useCallback(
+    async (body: object) => {
+      pending.current += 1
+      const data = await post(body)
+      pending.current -= 1
+      if (data) take(data, false)
+    },
+    [take]
+  )
+
+  // The editor's draft lives on this device; read it after hydration so markup matches
+  useEffect(() => {
+    if (!editing) return
     const m = load(key)
     // eslint-disable-next-line react-hooks/set-state-in-effect -- restore from localStorage
     setMoves(m)
     const zs = [...Object.values(m.narrow), ...Object.values(m.wide)].map((v) => v.z)
     topZ.current = Math.max(100, ...zs)
-  }, [key])
+    return () => {
+      // Back to the shared bed: the poll fills it in again
+      setMoves({ narrow: {}, wide: {} })
+    }
+  }, [key, editing])
 
   // A pinch that starts on an item zooms instead: put the item back
   useEffect(() => {
@@ -107,13 +201,14 @@ export function useBedDrag(bedRef: React.RefObject<HTMLElement | null>, editing 
 
   const save = useCallback(
     (next: Moves) => {
+      if (!editing) return
       try {
         localStorage.setItem(key, JSON.stringify(next))
       } catch {
         // Storage full or blocked: moves just won't survive a reload
       }
     },
-    [key]
+    [key, editing]
   )
 
   const lift = (a: Active) => {
@@ -136,17 +231,19 @@ export function useBedDrag(bedRef: React.RefObject<HTMLElement | null>, editing 
     if (!commit) return
     const dx = parseFloat(a.el.style.getPropertyValue('--dx')) || 0
     const dy = parseFloat(a.el.style.getPropertyValue('--dy')) || 0
-    setMoves((prev) => {
-      const next = {
-        ...prev,
-        [layout]: { ...prev[layout], [a.id]: { ...prev[layout][a.id], dx, dy, z: topZ.current } },
-      }
-      save(next)
-      return next
-    })
+    const prev = movesRef.current
+    const next = {
+      ...prev,
+      [layout]: { ...prev[layout], [a.id]: { ...prev[layout][a.id], dx, dy, z: topZ.current } },
+    }
+    movesRef.current = next
+    setMoves(next)
+    save(next)
+    if (!editing) send({ layout, id: a.id, dx, dy })
   }
 
   const handlers = (id: string) => ({
+    'data-glide': gliding.has(id) || undefined,
     onPointerDown: (e: ReactPointerEvent<HTMLElement>) => {
       if (e.button !== 0 || active.current || fingers.current.size > 1) return
       const bed = bedRef.current
@@ -215,8 +312,10 @@ export function useBedDrag(bedRef: React.RefObject<HTMLElement | null>, editing 
 
   const reset = () => {
     const next = { ...moves, [layout]: {} }
+    movesRef.current = next
     setMoves(next)
     save(next)
+    if (!editing) send({ layout, reset: true })
     bedRef.current?.querySelectorAll<HTMLElement>('[data-drag]').forEach((el) => {
       el.style.removeProperty('--dx')
       el.style.removeProperty('--dy')
