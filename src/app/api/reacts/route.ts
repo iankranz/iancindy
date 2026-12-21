@@ -1,4 +1,4 @@
-import { CHAPTER_IDS, isEmoji, isReacts, type Reacts } from '../../2026/reacts'
+import { CHAPTER_IDS, isEmoji, isReacts, MAX_KINDS, PRESETS, type Reacts } from '../../2026/reacts'
 import { noStore, readBody, sharedDoc } from '../_lib/doc'
 
 /**
@@ -6,6 +6,7 @@ import { noStore, readBody, sharedDoc } from '../_lib/doc'
  *
  *   GET → { ski: { "❤️": 4, "😂": 1 }, … }
  *   POST { chapter, emoji, on: bool } → add or take back one reaction
+ *     (any single emoji; a chapter holds at most MAX_KINDS different ones)
  *
  * Kept in Netlify Blobs (store "reacts-2026"). Who reacted isn't stored;
  * each browser remembers its own so it can take one back.
@@ -24,11 +25,18 @@ export async function POST(req: Request) {
   if (!b || typeof b.chapter !== 'string' || !CHAPTER_IDS.has(b.chapter) || !isEmoji(b.emoji) || typeof b.on !== 'boolean') {
     return new Response('Bad request', { status: 400 })
   }
-  const { chapter, emoji, on } = b as { chapter: string; emoji: typeof b.emoji & string; on: boolean }
+  const { chapter, emoji, on } = b as { chapter: string; emoji: string; on: boolean }
+  let full = false
   const next = await doc().update((now) => {
     const counts = { ...now[chapter] }
-    counts[emoji] = Math.max(0, (counts[emoji] ?? 0) + (on ? 1 : -1))
+    full = on && !(emoji in counts) && Object.keys(counts).length >= MAX_KINDS
+    if (full) return now
+    const n = Math.max(0, (counts[emoji] ?? 0) + (on ? 1 : -1))
+    // Custom emoji leave the row when nobody's using them any more
+    if (n === 0 && !PRESETS.includes(emoji)) delete counts[emoji]
+    else counts[emoji] = n
     return { ...now, [chapter]: counts }
   })
+  if (full) return new Response('Too many different emoji here', { status: 409 })
   return Response.json(next, noStore)
 }
