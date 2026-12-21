@@ -1,18 +1,20 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { EMOJIS, isReacts, type Emoji, type Reacts as Counts } from './reacts'
+import { firstEmoji, isReacts, PRESETS, QUICK_PICKS, type Reacts as Counts } from './reacts'
 import styles from './page.module.css'
 
 /**
  * A row of emoji under a chapter. Counts are shared by everyone; tapping
  * one adds yours (with a little pop), tapping it again takes it back.
- * This browser remembers which ones are its own.
+ * The + button adds any other emoji (quick picks, or type one in); those
+ * join the row for everyone. This browser remembers which ones are its own.
  */
 
 const MINE_KEY = 'holiday2026:my-reacts'
 const POLL_MS = 8000
 
+type Emoji = string
 type Mine = Record<string, Emoji[]>
 
 function loadMine(): Mine {
@@ -27,8 +29,12 @@ export default function Reacts({ chapter }: { chapter: string }) {
   const [counts, setCounts] = useState<Counts>({})
   const [mine, setMine] = useState<Mine>({})
   const [pops, setPops] = useState<{ key: number; emoji: Emoji; x: number }[]>([])
+  const [picking, setPicking] = useState(false)
+  const [typed, setTyped] = useState('')
+  const [full, setFull] = useState(false)
   const pending = useRef(0)
   const popKey = useRef(0)
+  const plusRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     setMine(loadMine())
@@ -80,6 +86,11 @@ export default function Reacts({ chapter }: { chapter: string }) {
         method: 'POST',
         body: JSON.stringify({ chapter, emoji, on: !had }),
       })
+      if (res.status === 409) {
+        setFull(true)
+        refresh()
+        return
+      }
       const data = await res.json()
       if (isReacts(data)) setCounts(data)
     } catch {
@@ -89,9 +100,28 @@ export default function Reacts({ chapter }: { chapter: string }) {
     }
   }
 
+  const mineHere = mine[chapter] ?? []
+  const here = counts[chapter] ?? {}
+  // Presets first, then everyone's custom ones (most used first), then any of ours still on the way
+  const custom = Object.keys(here)
+    .filter((e) => !PRESETS.includes(e) && (here[e] ?? 0) > 0)
+    .sort((a, b) => (here[b] ?? 0) - (here[a] ?? 0))
+  const row = [...PRESETS, ...custom, ...mineHere.filter((e) => !PRESETS.includes(e) && !custom.includes(e))]
+
+  /** From the picker: add it (or just close if it's already ours). */
+  const pick = (e: Emoji) => {
+    setPicking(false)
+    setTyped('')
+    setFull(false)
+    if (mineHere.includes(e)) return
+    const b = plusRef.current
+    toggle(e, b ? b.offsetLeft + b.offsetWidth / 2 : 0)
+  }
+  const typedEmoji = firstEmoji(typed)
+
   return (
     <div className={styles.reacts} role="group" aria-label="React to this chapter">
-      {EMOJIS.map((e) => {
+      {row.map((e) => {
         const n = counts[chapter]?.[e] ?? 0
         const on = (mine[chapter] ?? []).includes(e)
         return (
@@ -111,6 +141,55 @@ export default function Reacts({ chapter }: { chapter: string }) {
           </button>
         )
       })}
+      <button
+        ref={plusRef}
+        type="button"
+        className={styles.react}
+        aria-expanded={picking}
+        aria-label="Add another emoji"
+        onClick={() => setPicking((p) => !p)}
+      >
+        <span className={styles.reactPlus} aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20">
+            <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="1.8" />
+            <path d="M8.5 14.5c1 1.3 2.1 2 3.5 2s2.5-.7 3.5-2" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+            <circle cx="9.2" cy="10" r="1.2" fill="currentColor" />
+            <circle cx="14.8" cy="10" r="1.2" fill="currentColor" />
+          </svg>
+          +
+        </span>
+      </button>
+      {picking && (
+        <div className={styles.picker}>
+          <div className={styles.pickerGrid}>
+            {QUICK_PICKS.map((e) => (
+              <button key={e} type="button" onClick={() => pick(e)} aria-label={e}>
+                {e}
+              </button>
+            ))}
+          </div>
+          <form
+            className={styles.pickerType}
+            onSubmit={(ev) => {
+              ev.preventDefault()
+              if (typedEmoji) pick(typedEmoji)
+            }}
+          >
+            <input
+              value={typed}
+              onChange={(ev) => setTyped(ev.target.value)}
+              placeholder="or type any emoji"
+              aria-label="Type any emoji"
+              enterKeyHint="send"
+              autoComplete="off"
+            />
+            <button type="submit" disabled={!typedEmoji}>
+              {typedEmoji ?? 'Add'}
+            </button>
+          </form>
+        </div>
+      )}
+      {full && <p className={styles.reactNote}>This chapter has all the emoji it can hold. Pick one that’s already here.</p>}
       {pops.map((p) => (
         <span key={p.key} className={styles.reactPop} style={{ left: p.x }} aria-hidden="true">
           {p.emoji}

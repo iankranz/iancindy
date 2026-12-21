@@ -521,6 +521,91 @@ button.item:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
+.reactPlus {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  color: #777;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.react[aria-expanded='true'] {
+  border-color: var(--ink);
+}
+
+.picker {
+  flex-basis: 100%;
+  padding: 10px;
+  border: 1.5px solid #e2ddd3;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+}
+
+.pickerGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+  gap: 2px;
+}
+
+.pickerGrid button {
+  height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.pickerGrid button:hover,
+.pickerGrid button:focus-visible {
+  background: #f4f1ea;
+  outline: none;
+}
+
+.pickerType {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.pickerType input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1.5px solid #e2ddd3;
+  border-radius: 10px;
+  /* 16px stops iOS zooming in on focus */
+  font: inherit;
+  font-size: 16px;
+}
+
+.pickerType button {
+  flex: none;
+  min-width: 56px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--red);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.pickerType button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.reactNote {
+  flex-basis: 100%;
+  margin: 0;
+  color: #777;
+  font-size: 14px;
+}
+
 /* A copy of the emoji floats up when you add yours */
 .reactPop {
   position: absolute;
