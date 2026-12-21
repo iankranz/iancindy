@@ -76,6 +76,12 @@ export default function Slideshow({ slides, onOpen }: { slides: Slide[]; onOpen:
         ))}
         {slide.group && <span className={styles.slideGroup}>{slide.group}</span>}
       </div>
+      {slides.some((s) => s.caption) && (
+        // Keeps its height when a photo has no caption, so nothing jumps
+        <p className={styles.slideCaption} aria-live="polite">
+          {slide.caption ?? '\u00a0'}
+        </p>
+      )}
       {slides.length > 1 && (
         <div className={styles.slideControls}>
           <div className={styles.slideDots}>
