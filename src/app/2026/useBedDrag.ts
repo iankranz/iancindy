@@ -46,6 +46,7 @@ type Active = {
   startY: number
   base: Move
   scale: number // px per % of bed width
+  minDy: number
   lifted: boolean
 }
 
@@ -135,14 +136,18 @@ export function useBedDrag(bedRef: React.RefObject<HTMLElement | null>, editing 
       if (!bed) return
       const el = e.currentTarget
       if (editing) setSelected(id)
+      const scale = bed.getBoundingClientRect().width / 100
+      const base = moves[layout][id] ?? { dx: 0, dy: 0, z: 0 }
+      const pageTop = el.getBoundingClientRect().top + window.scrollY
       const a: Active = {
         id,
         el,
         pointerId: e.pointerId,
         startX: e.clientX,
         startY: e.clientY,
-        base: moves[layout][id] ?? { dx: 0, dy: 0, z: 0 },
-        scale: bed.getBoundingClientRect().width / 100,
+        base,
+        scale,
+        minDy: base.dy - pageTop / scale,
         lifted: false,
       }
       active.current = a
@@ -158,9 +163,8 @@ export function useBedDrag(bedRef: React.RefObject<HTMLElement | null>, editing 
       }
       if (!a.el.hasPointerCapture(e.pointerId)) a.el.setPointerCapture(e.pointerId)
       a.el.style.setProperty('--dx', (a.base.dx + mx / a.scale).toFixed(2))
-      // Never above the top of the bed, where it couldn't be scrolled back to
-      const minDy = -a.el.offsetTop / a.scale
-      a.el.style.setProperty('--dy', Math.max(minDy, a.base.dy + my / a.scale).toFixed(2))
+      // Anywhere on the page, just not above its very top, where nothing could scroll back to it
+      a.el.style.setProperty('--dy', Math.max(a.minDy, a.base.dy + my / a.scale).toFixed(2))
     },
     onPointerUp: () => finish(true),
     onPointerCancel: () => finish(true),

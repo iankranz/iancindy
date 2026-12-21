@@ -12,7 +12,11 @@
     linear-gradient(var(--grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--grid) 1px, transparent 1px);
   background-size: clamp(96px, 14vw, 160px) clamp(96px, 14vw, 160px);
-  background-position: center top;
+  background-position: calc(50% + var(--pan, 0) * 1vw) top;
+  /* Up and down scrolls; sideways is ours (useBedPan) */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
   color: var(--ink);
   font-family: var(--font-inter), system-ui, sans-serif;
   overflow-x: clip;
@@ -55,16 +59,23 @@
 
 .bedWrap {
   container: bed / inline-size;
-  /* Sideways drags on empty bed slide it (useBedPan); up and down scrolls */
-  touch-action: pan-y;
   max-width: 1200px;
   margin: 0 auto;
 }
 
 .bed {
   position: relative;
+  /* Things dragged onto the sign-off stay on top of it */
+  z-index: 2;
   height: calc(var(--bed-hn) * 1cqw);
-  transform: translateX(calc(var(--pan, 0) * 1cqw));
+}
+
+/* The heading, the bed and the sign-off are one canvas: sideways drags on any
+   empty part of the page slide it (useBedPan), and the grid slides along. */
+.header,
+.bed,
+.footer {
+  transform: translateX(calc(var(--pan, 0) * 1vw));
 }
 
 .lights {
@@ -202,6 +213,8 @@ button.item:focus-visible {
    A bottom sheet on phones, a centred card on bigger screens. */
 
 .sheet {
+  user-select: text;
+  -webkit-user-select: text;
   width: 100%;
   max-width: 100%;
   max-height: 90dvh;

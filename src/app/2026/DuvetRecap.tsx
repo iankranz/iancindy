@@ -71,8 +71,7 @@ export default function DuvetRecap() {
   const bedRef = useRef<HTMLDivElement>(null)
   const editing = useEditing()
   const drag = useBedDrag(bedRef, editing)
-  const sheetRef = useRef<HTMLDivElement>(null)
-  const pan = useBedPan(bedRef, sheetRef)
+  const pan = useBedPan(bedRef)
   const sel = (id: string) => (editing && drag.selected === id ? { 'data-selected': true } : {})
   // In the editor a tap only selects; nothing opens or navigates
   const guard = (e: React.MouseEvent) => {
@@ -81,11 +80,10 @@ export default function DuvetRecap() {
 
   return (
     <>
-      <div ref={bedRef} className={styles.bedWrap} {...pan.handlers}>
+      <div ref={bedRef} className={styles.bedWrap}>
         <div
-          ref={sheetRef}
           className={styles.bed}
-          style={{ '--bed-hn': BED_HEIGHT.narrow, '--bed-hw': BED_HEIGHT.wide, ...pan.style } as CSSProperties}
+          style={{ '--bed-hn': BED_HEIGHT.narrow, '--bed-hw': BED_HEIGHT.wide } as CSSProperties}
         >
           <Lights />
           {DECOR.map((d) => (
@@ -371,7 +369,7 @@ function LayoutEditor({
   }
 
   return (
-    <div className={styles.editor} role="region" aria-label="Layout editor">
+    <div className={styles.editor} role="region" aria-label="Layout editor" data-no-pan>
       <div className={styles.editorHead}>
         <strong>Layout editor · {layout === 'narrow' ? 'phone' : 'big screen'}</strong>
         <span>{name ? `Selected: ${name}` : 'Tap or drag something'}</span>
