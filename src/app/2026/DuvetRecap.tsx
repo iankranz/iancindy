@@ -23,7 +23,7 @@ import Lightbox from './Lightbox'
 import Slideshow, { type Slide } from './Slideshow'
 import StringLights, { LIGHTS_DRAFT_KEY, LIGHTS_RESET_EVENT, lightsText } from './StringLights'
 import { useBedDrag, type Move } from './useBedDrag'
-import type { Layout } from './useLayout'
+import { forceLayout, NARROW_QUERY, useForcedLayout, type Layout } from './useLayout'
 import { useBedPan } from './useBedPan'
 import styles from './page.module.css'
 import { useDialog } from './useDialog'
@@ -90,6 +90,23 @@ export default function DuvetRecap({ heading }: { heading: ReactNode }) {
   const editing = useEditing()
   const drag = useBedDrag(bedRef, editing)
   const pan = useBedPan(canvasRef)
+  const forced = useForcedLayout()
+  // Switching layouts in the editor re-fits the canvas
+  const recenterRef = useRef(pan.recenter)
+  useEffect(() => {
+    recenterRef.current = pan.recenter
+  })
+  useEffect(() => {
+    // Phone layout on a big screen: show it in a phone-sized frame
+    const page = canvasRef.current?.parentElement
+    const framed = forced === 'narrow' && !window.matchMedia(NARROW_QUERY).matches
+    if (page) page.toggleAttribute('data-frame', framed)
+    recenterRef.current()
+  }, [forced])
+  // Leaving the editor goes back to the screen's own layout
+  useEffect(() => {
+    if (!editing) forceLayout(null)
+  }, [editing])
   const setOpenId = (id: string) => setOpen({ id })
   const makeBed = () => {
     setTidying(true)
@@ -105,7 +122,7 @@ export default function DuvetRecap({ heading }: { heading: ReactNode }) {
 
   return (
     <>
-      <div ref={canvasRef} className={styles.canvas}>
+      <div ref={canvasRef} className={styles.canvas} data-layout={forced ?? undefined}>
         {heading}
         <div ref={bedRef} className={styles.bedWrap}>
           <div
@@ -379,7 +396,15 @@ function LayoutEditor({
   return (
     <div className={styles.editor} role="region" aria-label="Layout editor" data-no-pan>
       <div className={styles.editorHead}>
-        <strong>Layout editor · {layout === 'narrow' ? 'phone' : 'big screen'}</strong>
+        <strong>Layout editor</strong>
+        <span className={styles.editorModes} role="group" aria-label="Which layout">
+          <button type="button" aria-pressed={layout === 'narrow'} onClick={() => forceLayout('narrow')}>
+            Phone
+          </button>
+          <button type="button" aria-pressed={layout === 'wide'} onClick={() => forceLayout('wide')}>
+            Big screen
+          </button>
+        </span>
         <span>{name ? `Selected: ${name}` : 'Tap or drag something'}</span>
       </div>
       <p className={styles.editorHint}>

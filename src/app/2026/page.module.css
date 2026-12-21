@@ -49,6 +49,20 @@
   transition: transform 450ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+/* Layout editor, phone layout on a big screen: a phone-sized window.
+   Centred with margins (not a transform) so fixed things stay on screen. */
+.page[data-frame] {
+  inset: 0;
+  width: 390px;
+  height: min(844px, calc(100dvh - 40px));
+  margin: auto;
+  border: 12px solid #111;
+  border-radius: 48px;
+  box-shadow:
+    0 0 0 100vmax #2a2a2a,
+    0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
 /* ---------- Header ---------- */
 
 .header {
@@ -945,6 +959,40 @@ button.item:focus-visible {
   margin-bottom: 8px;
 }
 
+.editorModes {
+  display: inline-flex;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.editorModes button {
+  padding: 4px 12px;
+  border: 0;
+  background: #fff;
+  color: var(--ink);
+  font: 600 13px var(--font-inter), system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.editorModes button[aria-pressed='true'] {
+  background: var(--ink);
+  color: #fff;
+}
+
+/* Beside the phone frame instead of over it */
+.page[data-frame] .editor {
+  left: 24px;
+  bottom: 24px;
+  transform: none;
+  width: min(360px, calc(50% - 230px));
+}
+
+/* The sign-off and buttons stay with the phone */
+.page[data-frame] .love {
+  display: none;
+}
+
 .editorHint {
   margin: 0 0 8px;
   font-size: 12px;
@@ -1248,40 +1296,76 @@ button.item:focus-visible {
 
 /* ---------- Phones ----------
    A narrower canvas (400px, see useBedPan) with its own arrangement, so
-   things are bigger on a small screen. Same breakpoint as useLayout. */
+   things are bigger on a small screen. Same breakpoint as useLayout. The
+   layout editor can force either one with data-layout on the canvas. */
 @media (max-width: 699px) {
-  .canvas {
+  .canvas:not([data-layout='wide']) {
     width: 400px;
   }
 
-  .header {
+  .canvas:not([data-layout='wide']) .header {
     padding: 104px 16px 0;
   }
 
-  .yearWord {
+  .canvas:not([data-layout='wide']) .yearWord {
     height: 64px;
   }
 
-  .intro {
+  .canvas:not([data-layout='wide']) .intro {
     font-size: 16px;
   }
 
-  .bed {
+  .canvas:not([data-layout='wide']) .bed {
     height: calc(var(--bed-hn) * 1cqw);
   }
 
-  .item {
+  .canvas:not([data-layout='wide']) .item {
     --x: var(--nx);
     --y: var(--ny);
     --w: var(--nw);
     --r: var(--nr);
   }
 
-  .label {
+  .canvas:not([data-layout='wide']) .label {
     font-size: 13px;
   }
 
-  .bulb {
+  .canvas:not([data-layout='wide']) .bulb {
     --w: 20px;
   }
+}
+
+.canvas[data-layout='narrow'] {
+  width: 400px;
+}
+
+.canvas[data-layout='narrow'] .header {
+  padding: 104px 16px 0;
+}
+
+.canvas[data-layout='narrow'] .yearWord {
+  height: 64px;
+}
+
+.canvas[data-layout='narrow'] .intro {
+  font-size: 16px;
+}
+
+.canvas[data-layout='narrow'] .bed {
+  height: calc(var(--bed-hn) * 1cqw);
+}
+
+.canvas[data-layout='narrow'] .item {
+  --x: var(--nx);
+  --y: var(--ny);
+  --w: var(--nw);
+  --r: var(--nr);
+}
+
+.canvas[data-layout='narrow'] .label {
+  font-size: 13px;
+}
+
+.canvas[data-layout='narrow'] .bulb {
+  --w: 20px;
 }

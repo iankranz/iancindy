@@ -25,8 +25,14 @@ type View = { x: number; y: number; s: number }
 type Pt = { x: number; y: number }
 
 /** Fitted to the width (never bigger than designed) and centred. */
+/** The visible area: the page box (the whole screen, or the editor's phone frame). */
+function screenOf(canvas: HTMLElement) {
+  const page = canvas.parentElement ?? document.documentElement
+  return { w: page.clientWidth, h: page.clientHeight }
+}
+
 function homeView(canvas: HTMLElement): View {
-  const w = window.innerWidth
+  const { w } = screenOf(canvas)
   const cw = canvas.offsetWidth
   const s = Math.min(1, w / cw)
   return { x: (w - cw * s) / 2, y: 0, s }
@@ -44,12 +50,15 @@ export function useBedPan(canvasRef: React.RefObject<HTMLElement | null>) {
 
     // Smallest zoom shows the whole canvas with room around it
     const minScale = () =>
-      Math.min(homeView(canvas).s, window.innerHeight / canvas.offsetHeight, window.innerWidth / canvas.offsetWidth) * 0.8
+      Math.min(
+        homeView(canvas).s,
+        screenOf(canvas).h / canvas.offsetHeight,
+        screenOf(canvas).w / canvas.offsetWidth
+      ) * 0.8
 
     // Keep the middle of the screen somewhere on the canvas
     const clamp = (v: View): View => {
-      const w = window.innerWidth
-      const h = window.innerHeight
+      const { w, h } = screenOf(canvas)
       const s = Math.min(MAX_S, Math.max(minScale(), v.s))
       return {
         s,
@@ -59,7 +68,7 @@ export function useBedPan(canvasRef: React.RefObject<HTMLElement | null>) {
     }
     const isHome = (v: View) => {
       const home = homeView(canvas)
-      const fits = canvas.offsetHeight * home.s <= window.innerHeight
+      const fits = canvas.offsetHeight * home.s <= screenOf(canvas).h
       return (
         Math.abs(v.s - home.s) < 0.01 &&
         Math.abs(v.x - home.x) < 4 &&
@@ -85,7 +94,11 @@ export function useBedPan(canvasRef: React.RefObject<HTMLElement | null>) {
     api.current = { recenter: () => glideTo(homeView(canvas)) }
 
     /** Zoom to scale s keeping the canvas point under screen point p still. */
-    const zoomAt = (from: View, s: number, p: Pt, to: Pt = p) => {
+    const zoomAt = (from: View, s: number, screenP: Pt, screenTo: Pt = screenP) => {
+      // Pointer positions are on the screen; the view is relative to the page box
+      const box = page.getBoundingClientRect()
+      const p = { x: screenP.x - box.left, y: screenP.y - box.top }
+      const to = { x: screenTo.x - box.left, y: screenTo.y - box.top }
       const cs = Math.min(MAX_S, Math.max(minScale(), s))
       const cx = (p.x - from.x) / from.s
       const cy = (p.y - from.y) / from.s

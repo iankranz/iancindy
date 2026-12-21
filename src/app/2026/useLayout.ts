@@ -11,16 +11,39 @@ export type Layout = 'narrow' | 'wide'
 
 export const NARROW_QUERY = '(max-width: 699px)'
 
+// The layout editor can pick a layout regardless of screen size
+let forced: Layout | null = null
+const listeners = new Set<() => void>()
+
+/** Layout editor only: show this layout whatever the screen size (null = by screen). */
+export function forceLayout(layout: Layout | null) {
+  forced = layout
+  listeners.forEach((l) => l())
+}
+
 function subscribe(cb: () => void) {
   const q = window.matchMedia(NARROW_QUERY)
   q.addEventListener('change', cb)
-  return () => q.removeEventListener('change', cb)
+  listeners.add(cb)
+  return () => {
+    q.removeEventListener('change', cb)
+    listeners.delete(cb)
+  }
 }
 
 export function useLayout(): Layout {
   return useSyncExternalStore(
     subscribe,
-    () => (window.matchMedia(NARROW_QUERY).matches ? 'narrow' : 'wide'),
+    () => forced ?? (window.matchMedia(NARROW_QUERY).matches ? 'narrow' : 'wide'),
     () => 'wide'
+  )
+}
+
+/** The layout the editor forced, if any. */
+export function useForcedLayout(): Layout | null {
+  return useSyncExternalStore(
+    subscribe,
+    () => forced,
+    () => null
   )
 }
