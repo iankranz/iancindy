@@ -241,30 +241,28 @@ export default function StringLights({ editing = false }: { editing?: boolean })
   const flip = (i: number) =>
     send({ i }, bulbs.slice(0, i) + (bulbs[i] === '1' ? '0' : '1') + bulbs.slice(i + 1))
 
+  const place = (b: (typeof BULBS)[number]) =>
+    ({ '--bx': `${(b.x / 10).toFixed(3)}%`, '--by': `${(b.y / 10).toFixed(3)}%`, '--tilt': `${b.tilt}deg`, '--c': b.color }) as CSSProperties
+
   return (
+    <>
     <div className={styles.strand} data-editing={editing || undefined}>
       <svg className={styles.wire} viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
         <path d={d} />
       </svg>
-      {BULBS.map((b, i) => {
-        const on = bulbs[i] === '1'
-        return (
-          <button
-            key={i}
-            type="button"
-            className={styles.bulb}
-            data-on={on || undefined}
-            data-flicker={flicker.has(i) || undefined}
-            style={{ '--bx': `${(b.x / 10).toFixed(3)}%`, '--by': `${(b.y / 10).toFixed(3)}%`, '--tilt': `${b.tilt}deg`, '--c': b.color } as CSSProperties}
-            onClick={() => flip(i)}
-            aria-pressed={on}
-            aria-label={`Bulb ${i + 1}`}
-          >
-            <span className={styles.socket} />
-            <span className={styles.glass} />
-          </button>
-        )
-      })}
+      {BULBS.map((b, i) => (
+        <span
+          key={i}
+          className={styles.bulb}
+          data-on={bulbs[i] === '1' || undefined}
+          data-flicker={flicker.has(i) || undefined}
+          style={place(b)}
+          aria-hidden="true"
+        >
+          <span className={styles.socket} />
+          <span className={styles.glass} />
+        </span>
+      ))}
       {editing && draft?.layout === layout && (
         <RouteHandles
           points={draft.points}
@@ -275,6 +273,24 @@ export default function StringLights({ editing = false }: { editing?: boolean })
         />
       )}
     </div>
+    {/*
+      The bulbs sit under the objects, but their tap targets sit above them,
+      so a bulb peeking out from under a book still works.
+    */}
+    <div className={styles.strandHits}>
+      {BULBS.map((b, i) => (
+        <button
+          key={i}
+          type="button"
+          className={styles.bulbHit}
+          style={place(b)}
+          onClick={() => flip(i)}
+          aria-pressed={bulbs[i] === '1'}
+          aria-label={`Bulb ${i + 1}`}
+        />
+      ))}
+    </div>
+    </>
   )
 }
 
