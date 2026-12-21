@@ -21,14 +21,25 @@ import {
 import { openFrontDoor } from './FrontDoor'
 import Lightbox from './Lightbox'
 import Slideshow, { type Slide } from './Slideshow'
+import StringLights from './StringLights'
 import { useBedDrag, type Move } from './useBedDrag'
+import type { Layout } from './useLayout'
 import { useBedPan } from './useBedPan'
 import styles from './page.module.css'
 import { useDialog } from './useDialog'
 
-/** CSS variables that place an item on the bed. */
+/** CSS variables that place an item on the bed in both layouts (the CSS picks one). */
 function spotVars(o: BedObject): CSSProperties {
-  return { '--x': o.wide.x, '--y': o.wide.y, '--w': o.wide.w, '--r': `${o.wide.r}deg` } as CSSProperties
+  return {
+    '--nx': o.narrow.x,
+    '--ny': o.narrow.y,
+    '--nw': o.narrow.w,
+    '--nr': `${o.narrow.r}deg`,
+    '--wx': o.wide.x,
+    '--wy': o.wide.y,
+    '--ww': o.wide.w,
+    '--wr': `${o.wide.r}deg`,
+  } as CSSProperties
 }
 
 function ObjectArt({ o }: { o: BedObject }) {
@@ -99,7 +110,7 @@ export default function DuvetRecap({ heading }: { heading: ReactNode }) {
         <div ref={bedRef} className={styles.bedWrap}>
           <div
             className={styles.bed}
-            style={{ '--bed-h': BED_HEIGHT } as CSSProperties}
+            style={{ '--bed-hn': BED_HEIGHT.narrow, '--bed-hw': BED_HEIGHT.wide } as CSSProperties}
             data-tidying={tidying || undefined}
           >
             {DECOR.map((d) => (
@@ -166,9 +177,11 @@ export default function DuvetRecap({ heading }: { heading: ReactNode }) {
             )}
           </div>
         </div>
+        <StringLights />
       </div>
       {editing && (
         <LayoutEditor
+          layout={drag.layout}
           moves={drag.moves}
           selected={drag.selected}
           adjust={drag.adjust}
@@ -178,7 +191,7 @@ export default function DuvetRecap({ heading }: { heading: ReactNode }) {
       <div className={styles.tidy}>
         {pan.moved && (
           <button type="button" className={styles.tidyButton} onClick={pan.recenter}>
-            Recenter
+            Re-center
           </button>
         )}
         {!editing && drag.hasMoves && (
@@ -322,10 +335,10 @@ function ChapterSheet({
 
 const round = (n: number) => Math.round(n * 10) / 10
 
-/** Final spots: the defaults in chapters.ts plus the editor's changes. */
-function layoutText(moves: Record<string, Move>) {
+/** Final spots for one layout: the defaults in chapters.ts plus the editor's changes. */
+function layoutText(layout: Layout, moves: Record<string, Move>) {
   const lines = ALL_SPOTS.map(({ id, o }) => {
-    const s = o.wide
+    const s = o[layout]
     const m = moves[id]
     const x = round(s.x + (m?.dx ?? 0))
     const y = round(s.y + (m?.dy ?? 0))
@@ -333,15 +346,17 @@ function layoutText(moves: Record<string, Move>) {
     const r = round(s.r + (m?.dr ?? 0))
     return `${id}: { x: ${x}, y: ${y}, w: ${w}, r: ${r} }`
   })
-  return `layout\n${lines.join('\n')}`
+  return `${layout} layout\n${lines.join('\n')}`
 }
 
 function LayoutEditor({
+  layout,
   moves,
   selected,
   adjust,
   reset,
 }: {
+  layout: Layout
   moves: Record<string, Move>
   selected: string | null
   adjust: (id: string, change: { dr?: number; dw?: number }) => void
@@ -352,7 +367,7 @@ function LayoutEditor({
   const nudge = (change: { dr?: number; dw?: number }) => selected && adjust(selected, change)
 
   const copy = async () => {
-    const text = layoutText(moves)
+    const text = layoutText(layout, moves)
     try {
       await navigator.clipboard.writeText(text)
       setCopied('Copied! Paste it to Claude.')
@@ -364,7 +379,7 @@ function LayoutEditor({
   return (
     <div className={styles.editor} role="region" aria-label="Layout editor" data-no-pan>
       <div className={styles.editorHead}>
-        <strong>Layout editor</strong>
+        <strong>Layout editor · {layout === 'narrow' ? 'phone' : 'big screen'}</strong>
         <span>{name ? `Selected: ${name}` : 'Tap or drag something'}</span>
       </div>
       <div className={styles.editorRow}>

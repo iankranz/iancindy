@@ -1,5 +1,5 @@
-/** The shared string of lights over the heading. Index i is bulb i, left to right. */
-export const BULB_COUNT = 12
+/** The shared string of lights. Index i is bulb i along the strand. */
+export const BULB_COUNT = 30
 
 /** Classic C9 colours, repeating along the strand. */
 export const BULB_COLORS = ['#ff3b30', '#2ecc71', '#2f7dff', '#ffb020', '#ff5fa8', '#ffe14d']

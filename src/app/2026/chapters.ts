@@ -23,7 +23,9 @@ export type BedObject = {
   /** Natural width / height, so the bed can reserve space before it loads. */
   aspect: number
   alt: string
-  /** Where it starts on the bed. (One layout for every screen: it's a canvas you pan and zoom.) */
+  /** Phones (screens narrower than 700px; the canvas is 400px wide) */
+  narrow: Spot
+  /** Tablets and desktops (the canvas is 1200px wide) */
   wide: Spot
 }
 
@@ -66,6 +68,7 @@ export const CHAPTERS: Chapter[] = [
       src: `${OBJ}/lift-ticket.webp`,
       aspect: 248 / 380,
       alt: 'A lift ticket on a wire wicket',
+      narrow: { x: 68, y: 212, w: 18, r: 4 },
       wide: { x: 34, y: 42, w: 7.5, r: 4 },
     },
   },
@@ -88,6 +91,7 @@ export const CHAPTERS: Chapter[] = [
       src: `${OBJ}/iceland-book.webp`,
       aspect: 283 / 380,
       alt: 'Rick Steves Iceland guidebook',
+      narrow: { x: 4, y: 4, w: 26, r: -8 },
       wide: { x: 3, y: 4, w: 12, r: -8 },
     },
   },
@@ -109,6 +113,7 @@ export const CHAPTERS: Chapter[] = [
       src: `${OBJ}/ring-box.webp`,
       aspect: 273 / 380,
       alt: 'The engagement ring in its open linen box',
+      narrow: { x: 38, y: 6, w: 18, r: 6 },
       wide: { x: 15.5, y: 7, w: 8, r: 6 },
     },
   },
@@ -130,6 +135,7 @@ export const CHAPTERS: Chapter[] = [
       src: `${OBJ}/kilimanjaro.webp`,
       aspect: 435 / 339,
       alt: 'Kilimanjaro summit medal next to Cindy’s yellow Altezza camp mug',
+      narrow: { x: 58, y: 2, w: 34, r: -6 },
       wide: { x: 25, y: 3, w: 15.6, r: -6 },
     },
   },
@@ -151,6 +157,7 @@ export const CHAPTERS: Chapter[] = [
       src: `${OBJ}/champagne.webp`,
       aspect: 492 / 275,
       alt: 'A bottle of Veuve Clicquot',
+      narrow: { x: 4, y: 48, w: 39, r: -6 },
       wide: { x: 43, y: 8, w: 17.6, r: -6 },
     },
   },
@@ -170,6 +177,7 @@ export const CHAPTERS: Chapter[] = [
       src: `${OBJ}/field-day.webp`,
       aspect: 570 / 526,
       alt: 'An orange Ultra-Star frisbee and a Clincher softball',
+      narrow: { x: 52, y: 40, w: 44, r: 6 },
       wide: { x: 63, y: 3, w: 20.4, r: 6 },
     },
   },
@@ -188,6 +196,7 @@ export const CHAPTERS: Chapter[] = [
       src: `${OBJ}/drumsticks.webp`,
       aspect: 656 / 168,
       alt: 'A pair of hickory drumsticks',
+      narrow: { x: 4, y: 80, w: 52, r: -12 },
       wide: { x: 60, y: 30, w: 23.5, r: -14 },
     },
   },
@@ -209,6 +218,7 @@ export const CHAPTERS: Chapter[] = [
       src: `${OBJ}/coin-pouch.webp`,
       aspect: 800 / 716,
       alt: 'A leather coin pouch spilling gold and silver pirate coins',
+      narrow: { x: 8, y: 228, w: 34, r: -4 },
       wide: { x: 8, y: 62, w: 15, r: -4 },
     },
   },
@@ -228,7 +238,8 @@ export const CHAPTERS: Chapter[] = [
       src: `${OBJ}/bat-gloves.webp`,
       aspect: 387 / 500,
       alt: 'A softball bat and two gloves',
-      wide: { x: 2, y: 17, w: 30, r: -6 },
+      narrow: { x: 6, y: 100, w: 44, r: -4 },
+      wide: { x: 3, y: 19, w: 21, r: -6 },
     },
   },
   {
@@ -250,6 +261,7 @@ export const CHAPTERS: Chapter[] = [
       src: `${OBJ}/soto-bobblehead.webp`,
       aspect: 335 / 392,
       alt: 'A Juan Soto trading card bobblehead',
+      narrow: { x: 68, y: 100, w: 28, r: 6 },
       wide: { x: 86, y: 3, w: 13, r: 6 },
     },
   },
@@ -272,6 +284,7 @@ export const CHAPTERS: Chapter[] = [
       src: `${OBJ}/japan-book.webp`,
       aspect: 355 / 408,
       alt: 'Moon Japan guidebook',
+      narrow: { x: 64, y: 142, w: 30, r: 8 },
       wide: { x: 84, y: 32, w: 14, r: 10 },
     },
   },
@@ -294,6 +307,7 @@ export const CHAPTERS: Chapter[] = [
       src: `${OBJ}/shell.webp`,
       aspect: 380 / 243,
       alt: 'A conch shell from the beach',
+      narrow: { x: 66, y: 186, w: 20, r: -16 },
       wide: { x: 34, y: 30, w: 9.4, r: -18 },
     },
   },
@@ -313,6 +327,7 @@ export const CHAPTERS: Chapter[] = [
       src: `${OBJ}/coby.webp`,
       aspect: 807 / 573,
       alt: 'Coby, asleep',
+      narrow: { x: 6, y: 182, w: 60, r: -4 },
       wide: { x: 42, y: 36, w: 29, r: -6 },
     },
   },
@@ -332,6 +347,7 @@ export const CHAPTERS: Chapter[] = [
       src: `${OBJ}/odds-ends.webp`,
       aspect: 620 / 540,
       alt: 'A loose pile of snapshots',
+      narrow: { x: 30, y: 372, w: 42, r: 4 },
       wide: { x: 89, y: 50, w: 10, r: 4 },
     },
   },
@@ -356,6 +372,7 @@ export const LINKS: BedLink[] = [
     src: `${OBJ}/card-2023.webp`,
     aspect: 760 / 557,
     alt: 'Our 2023 holiday card',
+    narrow: { x: 4, y: 268, w: 44, r: -4 },
     wide: { x: 29, y: 66, w: 18, r: -4 },
   },
   {
@@ -365,6 +382,7 @@ export const LINKS: BedLink[] = [
     src: `${OBJ}/card-2024.webp`,
     aspect: 547 / 760,
     alt: 'Our 2024 holiday card',
+    narrow: { x: 58, y: 264, w: 30, r: 5 },
     wide: { x: 50.5, y: 62, w: 12.5, r: 5 },
   },
   {
@@ -374,6 +392,7 @@ export const LINKS: BedLink[] = [
     src: `${OBJ}/card-2025.webp`,
     aspect: 559 / 760,
     alt: 'Our 2025 holiday card',
+    narrow: { x: 8, y: 318, w: 30, r: -3 },
     wide: { x: 66, y: 64, w: 12.5, r: -3 },
   },
   {
@@ -383,9 +402,10 @@ export const LINKS: BedLink[] = [
     src: `${OBJ}/polaroid-2026.webp`,
     aspect: 467 / 560,
     alt: 'A polaroid of this year’s card photo. Shows the welcome again',
+    narrow: { x: 54, y: 320, w: 28, r: 6 },
     wide: { x: 81, y: 65, w: 11, r: 6 },
   },
 ]
 
 /** Bed height in % of its width. */
-export const BED_HEIGHT = 99
+export const BED_HEIGHT = { narrow: 430, wide: 99 }

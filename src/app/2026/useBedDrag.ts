@@ -1,13 +1,14 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { useLayout, type Layout } from './useLayout'
 
 /**
  * Drag things around on the bed. Moves stay on this device only: they are
  * kept in localStorage and never sent anywhere.
  *
- * Offsets are in % of the bed's width (like item positions). Every screen
- * shares one arrangement: the bed is a canvas you pan and zoom.
+ * Offsets are in % of the bed's width (like item positions). Phones and
+ * bigger screens keep separate arrangements because their layouts differ.
  *
  * Works like a canvas: touch, mouse and pen all drag straight away (the
  * items have touch-action: none), and things can be dragged off the screen.
@@ -16,7 +17,7 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPoi
 
 /** dr (degrees) and dw (% of bed width) are only set in the layout editor. */
 export type Move = { dx: number; dy: number; z: number; dr?: number; dw?: number }
-type Moves = Record<string, Move>
+type Moves = Record<Layout, Record<string, Move>>
 
 const STORAGE_KEY = 'holiday2026:moves'
 // The layout editor (/2026#layout) keeps its own draft so visitor moves stay separate
@@ -29,14 +30,13 @@ function load(key: string): Moves {
   try {
     const raw = localStorage.getItem(key)
     if (raw) {
-      // Saved as { wide } from when phones had their own layout
       const m = JSON.parse(raw)
-      return m.wide ?? {}
+      return { narrow: m.narrow ?? {}, wide: m.wide ?? {} }
     }
   } catch {
     // Private mode or bad data: start fresh
   }
-  return {}
+  return { narrow: {}, wide: {} }
 }
 
 type Active = {
@@ -52,7 +52,8 @@ type Active = {
 
 export function useBedDrag(bedRef: React.RefObject<HTMLElement | null>, editing = false) {
   const key = editing ? EDITOR_KEY : STORAGE_KEY
-  const [moves, setMoves] = useState<Moves>({})
+  const [moves, setMoves] = useState<Moves>({ narrow: {}, wide: {} })
+  const layout = useLayout()
   const [selected, setSelected] = useState<string | null>(null)
   const active = useRef<Active | null>(null)
   const justDragged = useRef(false)
@@ -64,7 +65,7 @@ export function useBedDrag(bedRef: React.RefObject<HTMLElement | null>, editing 
     const m = load(key)
     // eslint-disable-next-line react-hooks/set-state-in-effect -- restore from localStorage
     setMoves(m)
-    const zs = Object.values(m).map((v) => v.z)
+    const zs = [...Object.values(m.narrow), ...Object.values(m.wide)].map((v) => v.z)
     topZ.current = Math.max(100, ...zs)
   }, [key])
 
@@ -107,7 +108,7 @@ export function useBedDrag(bedRef: React.RefObject<HTMLElement | null>, editing 
   const save = useCallback(
     (next: Moves) => {
       try {
-        localStorage.setItem(key, JSON.stringify({ wide: next }))
+        localStorage.setItem(key, JSON.stringify(next))
       } catch {
         // Storage full or blocked: moves just won't survive a reload
       }
@@ -136,7 +137,10 @@ export function useBedDrag(bedRef: React.RefObject<HTMLElement | null>, editing 
     const dx = parseFloat(a.el.style.getPropertyValue('--dx')) || 0
     const dy = parseFloat(a.el.style.getPropertyValue('--dy')) || 0
     setMoves((prev) => {
-      const next = { ...prev, [a.id]: { ...prev[a.id], dx, dy, z: topZ.current } }
+      const next = {
+        ...prev,
+        [layout]: { ...prev[layout], [a.id]: { ...prev[layout][a.id], dx, dy, z: topZ.current } },
+      }
       save(next)
       return next
     })
@@ -150,7 +154,7 @@ export function useBedDrag(bedRef: React.RefObject<HTMLElement | null>, editing 
       const el = e.currentTarget
       if (editing) setSelected(id)
       const scale = bed.getBoundingClientRect().width / 100
-      const base = moves[id] ?? { dx: 0, dy: 0, z: 0 }
+      const base = moves[layout][id] ?? { dx: 0, dy: 0, z: 0 }
       const a: Active = {
         id,
         el,
@@ -190,28 +194,29 @@ export function useBedDrag(bedRef: React.RefObject<HTMLElement | null>, editing 
     },
   })
 
-  /** Inline style for an item's saved move. */
+  /** Inline style for an item's saved move in the current layout. */
   const moveStyle = (id: string) => {
-    const m = moves[id]
+    const m = moves[layout][id]
     return m ? { '--dx': m.dx, '--dy': m.dy, '--dr': m.dr ?? 0, '--dw': m.dw ?? 0, zIndex: m.z } : undefined
   }
 
   /** Editor only: turn or resize an item, on top of any drag. */
   const adjust = (id: string, change: { dr?: number; dw?: number }) => {
     setMoves((prev) => {
-      const m = prev[id] ?? { dx: 0, dy: 0, z: topZ.current }
+      const m = prev[layout][id] ?? { dx: 0, dy: 0, z: topZ.current }
       const nm = { ...m, dr: (m.dr ?? 0) + (change.dr ?? 0), dw: (m.dw ?? 0) + (change.dw ?? 0) }
-      const next = { ...prev, [id]: nm }
+      const next = { ...prev, [layout]: { ...prev[layout], [id]: nm } }
       save(next)
       return next
     })
   }
 
-  const hasMoves = Object.keys(moves).length > 0
+  const hasMoves = Object.keys(moves[layout]).length > 0
 
   const reset = () => {
-    setMoves({})
-    save({})
+    const next = { ...moves, [layout]: {} }
+    setMoves(next)
+    save(next)
     bedRef.current?.querySelectorAll<HTMLElement>('[data-drag]').forEach((el) => {
       el.style.removeProperty('--dx')
       el.style.removeProperty('--dy')
@@ -219,5 +224,5 @@ export function useBedDrag(bedRef: React.RefObject<HTMLElement | null>, editing 
     })
   }
 
-  return { handlers, moveStyle, hasMoves, reset, moves, selected, adjust }
+  return { handlers, moveStyle, hasMoves, reset, layout, moves: moves[layout], selected, adjust }
 }

@@ -5,7 +5,7 @@ import { PINCH_EVENT } from './useBedDrag'
 
 /**
  * The page doesn't scroll: it's a canvas you pan and zoom. The heading and
- * the bed sit in one fixed-width canvas (DESIGN_W px wide) that is moved
+ * the bed sit in one fixed-width canvas (1200px, or 400px on phones; set in CSS) that is moved
  * with --px / --py and scaled with --s on <main>. Nothing is saved.
  *
  * - Drag any empty spot, or use a trackpad / mouse wheel, to pan.
@@ -13,7 +13,6 @@ import { PINCH_EVENT } from './useBedDrag'
  * - It starts fitted to the screen's width; Recenter goes back there.
  */
 
-export const DESIGN_W = 1200
 const SLOP_PX = 8
 const MAX_S = 2.5
 const GLIDE_MS = 450
@@ -26,16 +25,17 @@ type View = { x: number; y: number; s: number }
 type Pt = { x: number; y: number }
 
 /** Fitted to the width (never bigger than designed) and centred. */
-function homeView(): View {
+function homeView(canvas: HTMLElement): View {
   const w = window.innerWidth
-  const s = Math.min(1, w / DESIGN_W)
-  return { x: (w - DESIGN_W * s) / 2, y: 0, s }
+  const cw = canvas.offsetWidth
+  const s = Math.min(1, w / cw)
+  return { x: (w - cw * s) / 2, y: 0, s }
 }
 
 export function useBedPan(canvasRef: React.RefObject<HTMLElement | null>) {
   const [moved, setMoved] = useState(false)
   const viewRef = useRef<View>({ x: 0, y: 0, s: 1 })
-  const api = useRef<{ glideTo: (v: View) => void } | null>(null)
+  const api = useRef<{ recenter: () => void } | null>(null)
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -44,7 +44,7 @@ export function useBedPan(canvasRef: React.RefObject<HTMLElement | null>) {
 
     // Smallest zoom shows the whole canvas with room around it
     const minScale = () =>
-      Math.min(homeView().s, window.innerHeight / canvas.offsetHeight, window.innerWidth / DESIGN_W) * 0.8
+      Math.min(homeView(canvas).s, window.innerHeight / canvas.offsetHeight, window.innerWidth / canvas.offsetWidth) * 0.8
 
     // Keep the middle of the screen somewhere on the canvas
     const clamp = (v: View): View => {
@@ -53,12 +53,12 @@ export function useBedPan(canvasRef: React.RefObject<HTMLElement | null>) {
       const s = Math.min(MAX_S, Math.max(minScale(), v.s))
       return {
         s,
-        x: Math.min(w / 2, Math.max(w / 2 - DESIGN_W * s, v.x)),
+        x: Math.min(w / 2, Math.max(w / 2 - canvas.offsetWidth * s, v.x)),
         y: Math.min(h / 2, Math.max(h / 2 - canvas.offsetHeight * s, v.y)),
       }
     }
     const isHome = (v: View) => {
-      const home = homeView()
+      const home = homeView(canvas)
       const fits = canvas.offsetHeight * home.s <= window.innerHeight
       return (
         Math.abs(v.s - home.s) < 0.01 &&
@@ -82,7 +82,7 @@ export function useBedPan(canvasRef: React.RefObject<HTMLElement | null>) {
       window.clearTimeout(glideTimer)
       glideTimer = window.setTimeout(() => delete page.dataset.glide, GLIDE_MS)
     }
-    api.current = { glideTo }
+    api.current = { recenter: () => glideTo(homeView(canvas)) }
 
     /** Zoom to scale s keeping the canvas point under screen point p still. */
     const zoomAt = (from: View, s: number, p: Pt, to: Pt = p) => {
@@ -92,7 +92,7 @@ export function useBedPan(canvasRef: React.RefObject<HTMLElement | null>) {
       apply({ s: cs, x: to.x - cx * cs, y: to.y - cy * cs })
     }
 
-    apply(homeView())
+    apply(homeView(canvas))
 
     // ----- Pointers: one finger pans, two pinch -----
     const pts = new Map<number, Pt>()
@@ -194,7 +194,7 @@ export function useBedPan(canvasRef: React.RefObject<HTMLElement | null>) {
         return
       }
       lastW = window.innerWidth
-      apply(homeView())
+      apply(homeView(canvas))
       commit()
     }
 
@@ -224,7 +224,7 @@ export function useBedPan(canvasRef: React.RefObject<HTMLElement | null>) {
   }, [canvasRef])
 
   /** Glide back to the starting view. */
-  const recenter = () => api.current?.glideTo(homeView())
+  const recenter = () => api.current?.recenter()
 
   return { moved, recenter }
 }
