@@ -266,6 +266,7 @@ export const CHAPTERS: Chapter[] = [
       { src: `${PH}/japan/01.webp`, alt: 'Selfie by a garden in Kyoto' },
       { src: `${PH}/japan/03.webp`, alt: 'Dinner with friends in Japan' },
       { src: `${PH}/japan/02.webp`, alt: 'Looking up into a mirrored ceiling' },
+      { src: `${PH}/japan/06.webp`, alt: 'Cheerleaders and a packed crowd at a college baseball game at Jingu Stadium in Tokyo' },
     ],
     photoSlots: 0,
     object: {
