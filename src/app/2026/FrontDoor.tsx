@@ -62,8 +62,11 @@ export default function FrontDoor() {
 
   return (
     <section
-      className={state === 'leaving' ? `${styles.door} ${styles.doorLeaving}` : styles.door}
+      className={[styles.door, state === 'leaving' && styles.doorLeaving, reopened && styles.doorReturn]
+        .filter(Boolean)
+        .join(' ')}
       aria-label="Welcome"
+      data-no-pan
     >
       <PhotoCycle
         basePath={BURST_PATH}

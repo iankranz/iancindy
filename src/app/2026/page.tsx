@@ -12,17 +12,17 @@ const PREVIEW = '/images/optimized/holiday2026/DSCF2496-1200.webp'
 
 export const metadata: Metadata = {
   title: 'Ian & Cindy’s 2026',
-  description: 'Our year, spread out on the bed.',
+  description: 'Happy holidays! See what we’ve been up to in 2026.',
   openGraph: {
     title: 'Ian & Cindy’s 2026',
-    description: 'Our year, spread out on the bed.',
+    description: 'Happy holidays! See what we’ve been up to in 2026.',
     images: [{ url: PREVIEW, width: 1200, height: 857, alt: 'Ian and Cindy sitting up in bed' }],
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Ian & Cindy’s 2026',
-    description: 'Our year, spread out on the bed.',
+    description: 'Happy holidays! See what we’ve been up to in 2026.',
     images: [PREVIEW],
   },
 }
@@ -47,19 +47,22 @@ export default function Holiday2026() {
     <main className={`${styles.page} ${anybody.variable} ${inter.variable} ${shantell.variable}`}>
       <FrontDoor />
 
-      <header className={styles.header}>
-        <h1 className={styles.year} aria-label="2026">
-          <StretchedWord word="2026" className={styles.yearWord} />
-        </h1>
-        <p className={styles.intro}>
-          Our year, spread out on the bed. Tap anything to pick it up.
-        </p>
-      </header>
-
-      <DuvetRecap />
+      <DuvetRecap
+        heading={
+          <header className={styles.header}>
+            <h1 className={styles.year} aria-label="Happy holidays">
+              <StretchedWord word="HAPPY" className={styles.yearWord} />
+              <StretchedWord word="HOLIDAYS" className={styles.yearWord} />
+            </h1>
+            <p className={styles.intro}>
+              Tap objects to open. Drag to move.{' '}
+              <span className={styles.introLine}>Tap the lights to turn them on and off.</span>
+            </p>
+          </header>
+        }
+      />
 
       <footer className={styles.footer}>
-        <p className={styles.happy}>HAPPY HOLIDAYS</p>
         <p className={styles.love}>Love, Ian &amp; Cindy</p>
       </footer>
     </main>

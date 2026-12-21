@@ -11,7 +11,8 @@
  *  layout scales with the screen). r is the tilt in degrees. */
 export type Spot = { x: number; y: number; w: number; r: number }
 
-export type ChapterPhoto = { src: string; alt: string }
+/** caption: an optional line shown under the photo in the chapter's slideshow. */
+export type ChapterPhoto = { src: string; alt: string; caption?: string }
 
 /** A titled run of photos inside a chapter, e.g. one wedding each. */
 export type PhotoGroup = { title: string; photos: ChapterPhoto[] }
@@ -22,9 +23,9 @@ export type BedObject = {
   /** Natural width / height, so the bed can reserve space before it loads. */
   aspect: number
   alt: string
-  /** Phones (bed narrower than 700px) */
+  /** Phones (screens narrower than 700px; the canvas is 400px wide) */
   narrow: Spot
-  /** Tablets and desktops */
+  /** Tablets and desktops (the canvas is 1200px wide) */
   wide: Spot
 }
 
@@ -52,9 +53,9 @@ export const CHAPTERS: Chapter[] = [
   {
     id: 'ski',
     title: 'Ski season',
-    label: 'ski',
+    label: 'skiing',
     when: null,
-    caption: null,
+    caption: 'We did some light skiing this year on a small slope in Wisconsin and at Hunter Mountain in NY. Cindy also took a trip to Whistler and Killington, VT.',
     photos: [
       { src: `${PH}/ski/05.webp`, alt: 'The whole ski crew under snowy trees on a bluebird day' },
       { src: `${PH}/ski/01.webp`, alt: 'Cindy and friends on skis above the clouds' },
@@ -67,18 +68,17 @@ export const CHAPTERS: Chapter[] = [
       src: `${OBJ}/lift-ticket.webp`,
       aspect: 248 / 380,
       alt: 'A lift ticket on a wire wicket',
-      narrow: { x: 68, y: 212, w: 18, r: 4 },
-      wide: { x: 34, y: 42, w: 7.5, r: 4 },
+      narrow: { x: 82.2, y: -102.4, w: 20, r: 14 },
+      wide: { x: 13.7, y: 19.2, w: 9.5, r: 24 },
     },
   },
   {
     id: 'iceland',
     title: 'Iceland',
     label: 'Iceland',
-    when: null,
-    caption: null,
+    when: 'April',
+    caption: 'We took a trip with our friends Annie and Zac to see volcanoes, black sand beaches, lagoons, glaciers, the Northern Lights, puffins, and more! Ask us about our ferry trip from hell.',
     photos: [
-      { src: `${PH}/iceland/01.webp`, alt: 'Ian and Cindy on a black-pebble beach in Iceland' },
       { src: `${PH}/iceland/02.webp`, alt: 'Ian and Cindy in front of the Gerðuberg basalt columns' },
       { src: `${PH}/iceland/03.webp`, alt: 'Ian and Cindy at Búðir black church' },
       { src: `${PH}/iceland/04.webp`, alt: 'Selfie with friends at Öxarárfoss waterfall' },
@@ -91,18 +91,17 @@ export const CHAPTERS: Chapter[] = [
       src: `${OBJ}/iceland-book.webp`,
       aspect: 283 / 380,
       alt: 'Rick Steves Iceland guidebook',
-      narrow: { x: 4, y: 4, w: 26, r: -8 },
-      wide: { x: 3, y: 4, w: 12, r: -8 },
+      narrow: { x: -25, y: -67, w: 31, r: 12 },
+      wide: { x: 19.7, y: -3.7, w: 13, r: -8 },
     },
   },
   {
     id: 'engagement',
-    title: 'We got engaged',
+    title: 'We’re engaged!!',
     label: 'engaged!!',
     when: null,
-    caption: null,
+    caption: 'We got engaged this year (in Iceland)! Cindy did a great job designing the ring; Ian executed a great surprise.',
     photos: [
-      { src: `${PH}/engagement/01.webp`, alt: 'Cindy points at the beach where Ian proposed, with their two shadows behind her' },
       { src: `${PH}/engagement/02.webp`, alt: 'Cindy shows off the ring in Iceland' },
       { src: `${PH}/engagement/03.webp`, alt: 'A champagne toast at home' },
       { src: `${PH}/engagement/04.webp`, alt: 'The ring in its box' },
@@ -114,30 +113,30 @@ export const CHAPTERS: Chapter[] = [
       src: `${OBJ}/ring-box.webp`,
       aspect: 273 / 380,
       alt: 'The engagement ring in its open linen box',
-      narrow: { x: 40, y: 8, w: 13, r: 6 },
-      wide: { x: 17, y: 8, w: 5.8, r: 6 },
+      narrow: { x: 27, y: -11.2, w: 24, r: 6 },
+      wide: { x: 39.5, y: -14.6, w: 12, r: 6 },
     },
   },
   {
     id: 'kilimanjaro',
     title: 'Kilimanjaro',
     label: 'Kilimanjaro',
-    when: null,
-    caption: null,
+    when: 'October',
+    caption: 'Cindy climbed Kilimanjaro with a group of friends (in honor of Christina and Philip’s engagement). Bucket list moment!!',
     photos: [
-      { src: `${PH}/kilimanjaro/01.webp`, alt: 'Cindy laughing with the Altezza plush in the tent' },
-      { src: `${PH}/kilimanjaro/02.webp`, alt: 'Cindy above the clouds at sunrise' },
       { src: `${PH}/kilimanjaro/03.webp`, alt: 'The group at the Uhuru Peak sign' },
+      { src: `${PH}/kilimanjaro/02.webp`, alt: 'Cindy above the clouds at sunrise' },
       { src: `${PH}/kilimanjaro/04.webp`, alt: 'Cindy with her mug in the tent' },
       { src: `${PH}/kilimanjaro/05.webp`, alt: 'Tea time at camp with the Altezza mugs' },
+      { src: `${PH}/kilimanjaro/01.webp`, alt: 'Cindy laughing with the Altezza bunny in the tent' },
     ],
     photoSlots: 0,
     object: {
       src: `${OBJ}/kilimanjaro.webp`,
       aspect: 435 / 339,
       alt: 'Kilimanjaro summit medal next to Cindy’s yellow Altezza camp mug',
-      narrow: { x: 58, y: 2, w: 34, r: -6 },
-      wide: { x: 25, y: 3, w: 15.6, r: -6 },
+      narrow: { x: 70, y: 3.8, w: 34, r: -6 },
+      wide: { x: 53.2, y: -12.7, w: 15.6, r: -6 },
     },
   },
   {
@@ -145,7 +144,7 @@ export const CHAPTERS: Chapter[] = [
     title: 'Weddings',
     label: 'weddings',
     when: null,
-    caption: null,
+    caption: 'We celebrated with our friends in Michigan, Massachusetts (twice), and on Long Island.',
     photos: [],
     photoGroups: [
       { title: 'Anya & Jake', photos: [{ src: `${PH}/weddings/01.webp`, alt: 'The group at Anya and Jake’s wedding' }, { src: `${PH}/weddings/02.webp`, alt: 'Bridesmaids with the bride' }] },
@@ -158,27 +157,28 @@ export const CHAPTERS: Chapter[] = [
       src: `${OBJ}/champagne.webp`,
       aspect: 492 / 275,
       alt: 'A bottle of Veuve Clicquot',
-      narrow: { x: 4, y: 48, w: 39, r: -6 },
-      wide: { x: 43, y: 8, w: 17.6, r: -6 },
+      narrow: { x: 45.3, y: 45.3, w: 51, r: -26 },
+      wide: { x: -10.3, y: -18.1, w: 19.6, r: -6 },
     },
   },
   {
     id: 'field-day',
     title: 'Field day birthday',
     label: 'field day bday',
-    when: null,
-    caption: null,
+    when: 'May',
+    caption: 'Ian threw a joint birthday party with Ziwei for their 29th to show off their athleticism. Activities included a home run derby, frisbee/softball distance throw, pickup softball, and the eating of many sandwiches.',
     photos: [
       { src: `${PH}/field-day/01.webp`, alt: 'Field day under the Queensboro Bridge' },
       { src: `${PH}/field-day/02.webp`, alt: 'Friends gathered for field day by the ball fields' },
+      { src: `${PH}/field-day/03.webp`, alt: 'Friends gathered around a KanJam can at field day' },
     ],
     photoSlots: 0,
     object: {
       src: `${OBJ}/field-day.webp`,
       aspect: 570 / 526,
       alt: 'An orange Ultra-Star frisbee and a Clincher softball',
-      narrow: { x: 52, y: 40, w: 44, r: 6 },
-      wide: { x: 63, y: 3, w: 20.4, r: 6 },
+      narrow: { x: -1.1, y: 28.2, w: 44, r: 6 },
+      wide: { x: -7.5, y: -1.7, w: 20.4, r: 6 },
     },
   },
   {
@@ -186,7 +186,7 @@ export const CHAPTERS: Chapter[] = [
     title: 'Band practice',
     label: 'band practice',
     when: null,
-    caption: null,
+    caption: 'We’ve been jamming! Ian plays guitar, Cindy on the keys and sometimes bass, Keo on guitar/bass, and Ziwei on the drums.',
     photos: [
       { src: `${PH}/band-practice/01.webp`, alt: 'Jamming in the studio' },
       { src: `${PH}/band-practice/02.webp`, alt: 'The practice room with keys, drums and guitars' },
@@ -196,13 +196,13 @@ export const CHAPTERS: Chapter[] = [
       src: `${OBJ}/drumsticks.webp`,
       aspect: 656 / 168,
       alt: 'A pair of hickory drumsticks',
-      narrow: { x: 4, y: 80, w: 52, r: -12 },
-      wide: { x: 60, y: 30, w: 23.5, r: -14 },
+      narrow: { x: 77.6, y: 54.2, w: 52, r: -2 },
+      wide: { x: 67, y: 16.9, w: 23.5, r: -14 },
     },
   },
   {
     id: 'ian-solo',
-    title: 'Ian goes home',
+    title: 'Ian’s solo adventures',
     label: 'Ian solo',
     when: null,
     caption: null,
@@ -211,14 +211,15 @@ export const CHAPTERS: Chapter[] = [
       { src: `${PH}/ian-solo/02.webp`, alt: 'The family on the deck by the lake' },
       { src: `${PH}/ian-solo/03.webp`, alt: 'Crowds by the stage at the Renaissance fair' },
       { src: `${PH}/ian-solo/04.webp`, alt: 'Watching a show at the Renaissance fair' },
+      { src: `${PH}/ian-solo/05.webp`, alt: 'Friends at Joe’s bachelor party, holding one of the guys sideways in the backyard' },
     ],
     photoSlots: 0,
     object: {
-      src: `${OBJ}/sword.webp`,
-      aspect: 1000 / 461,
-      alt: 'A wooden toy sword from the Renaissance fair',
-      narrow: { x: 4, y: 236, w: 46, r: -4 },
-      wide: { x: 6, y: 64, w: 22, r: -4 },
+      src: `${OBJ}/coin-pouch.webp`,
+      aspect: 800 / 716,
+      alt: 'A leather coin pouch spilling gold and silver pirate coins',
+      narrow: { x: -35.9, y: 40.8, w: 34, r: -4 },
+      wide: { x: 71, y: -3.8, w: 15, r: -4 },
     },
   },
   {
@@ -226,19 +227,19 @@ export const CHAPTERS: Chapter[] = [
     title: 'Softball',
     label: 'softball',
     when: null,
-    caption: null,
+    caption: 'Our softball team finally won a game!! Two, actually. We’re on the come-up, just gotta keep practicing.',
     photos: [
       { src: `${PH}/softball/01.webp`, alt: 'The Volo softball team, with Coby' },
       { src: `${PH}/softball/02.webp`, alt: 'The team after a night game' },
+      { src: `${PH}/softball/03.webp`, alt: 'Ian swinging away at the batting cages' },
     ],
     photoSlots: 0,
-    tidbits: ['Batting practice before weddings'],
     object: {
       src: `${OBJ}/bat-gloves.webp`,
       aspect: 387 / 500,
       alt: 'A softball bat and two gloves',
-      narrow: { x: 4, y: 96, w: 62, r: -4 },
-      wide: { x: 2, y: 17, w: 30, r: -6 },
+      narrow: { x: -49.6, y: -28.3, w: 44, r: -19 },
+      wide: { x: 27.9, y: 8.5, w: 21, r: -31 },
     },
   },
   {
@@ -246,23 +247,22 @@ export const CHAPTERS: Chapter[] = [
     title: 'Baseball season',
     label: 'baseball',
     when: null,
-    caption: null,
+    caption: '2026 was the year of baseball — we joined a fantasy team and went to almost a dozen MLB games. Mostly Mets games.',
     photos: [
-      { src: `${PH}/baseball/01.webp`, alt: 'Cindy with a helmet sundae at Citi Field' },
       { src: `${PH}/baseball/02.webp`, alt: 'Selfie at Citi Field' },
+      { src: `${PH}/baseball/01.webp`, alt: 'Cindy with a helmet sundae at Citi Field' },
       { src: `${PH}/baseball/03.webp`, alt: 'Bundled up for a cold game' },
       { src: `${PH}/baseball/04.webp`, alt: 'On the field at Citi Field' },
       { src: `${PH}/baseball/05.webp`, alt: 'Friends in Mets caps in the stands at Citi Field' },
       { src: `${PH}/baseball/06.webp`, alt: 'Three friends on the field at Citi Field' },
     ],
     photoSlots: 0,
-    tidbits: ['Fantasy baseball, and fantasy football for Cindy'],
     object: {
       src: `${OBJ}/soto-bobblehead.webp`,
       aspect: 335 / 392,
-      alt: 'A Juan Soto bobblehead, still in its box',
-      narrow: { x: 68, y: 100, w: 28, r: 6 },
-      wide: { x: 86, y: 3, w: 13, r: 6 },
+      alt: 'A Juan Soto trading card bobblehead',
+      narrow: { x: 11.1, y: -94.1, w: 31, r: -24 },
+      wide: { x: 47.3, y: 11, w: 14, r: -9 },
     },
   },
   {
@@ -270,34 +270,36 @@ export const CHAPTERS: Chapter[] = [
     title: 'Japan',
     label: 'Japan',
     when: null,
-    caption: null,
+    caption: 'We went with our friends Nikhil and Deal to Japan. It was our first time there!! Delicious food, good company, and amazing culture.',
     photos: [
       { src: `${PH}/japan/04.webp`, alt: 'Selfie in the torii tunnel at Fushimi Inari' },
       { src: `${PH}/japan/05.webp`, alt: 'At the Fushimi Inari gate' },
       { src: `${PH}/japan/01.webp`, alt: 'Selfie by a garden in Kyoto' },
       { src: `${PH}/japan/03.webp`, alt: 'Dinner with friends in Japan' },
       { src: `${PH}/japan/02.webp`, alt: 'Looking up into a mirrored ceiling' },
+      { src: `${PH}/japan/06.webp`, alt: 'Cheerleaders and a packed crowd at a college baseball game at Jingu Stadium in Tokyo' },
     ],
     photoSlots: 0,
     object: {
       src: `${OBJ}/japan-book.webp`,
       aspect: 355 / 408,
       alt: 'Moon Japan guidebook',
-      narrow: { x: 64, y: 142, w: 30, r: 8 },
-      wide: { x: 84, y: 32, w: 14, r: 10 },
+      narrow: { x: -15.6, y: -14.3, w: 34, r: -12 },
+      wide: { x: 90.4, y: 8.6, w: 14, r: 10 },
     },
   },
   {
     id: 'florida',
-    title: 'Florida',
-    label: 'Florida',
-    when: null,
-    caption: null,
+    title: 'Marco Island',
+    label: 'Marco Island',
+    when: 'November',
+    caption: 'In honor of Steve’s (Ian’s dad) 60th birthday, the Kranz family met up in Florida for a beach-y Thanksgiving.',
     photos: [
       { src: `${PH}/florida/01.webp`, alt: 'Lunch on the dock with family, shot on film' },
       { src: `${PH}/florida/02.webp`, alt: 'Shells from the beach laid out on a towel' },
       { src: `${PH}/florida/03.webp`, alt: 'Cindy hugs Ian from behind on a beach chair, shot on black-and-white film' },
       { src: `${PH}/florida/04.webp`, alt: 'Family on a pontoon boat, shot on film' },
+      { src: `${PH}/florida/06.webp`, alt: 'Steve throws his arms up under gold Happy Birthday balloons, shot on film' },
       { src: `${PH}/florida/05.webp`, alt: 'Celebrating a 60th birthday with gold 60 balloons' },
     ],
     photoSlots: 0,
@@ -305,8 +307,8 @@ export const CHAPTERS: Chapter[] = [
       src: `${OBJ}/shell.webp`,
       aspect: 380 / 243,
       alt: 'A conch shell from the beach',
-      narrow: { x: 66, y: 186, w: 20, r: -16 },
-      wide: { x: 34, y: 30, w: 9.4, r: -18 },
+      narrow: { x: 48.7, y: -65.9, w: 20, r: 14 },
+      wide: { x: 25.9, y: -28.2, w: 9.4, r: -18 },
     },
   },
   {
@@ -314,7 +316,7 @@ export const CHAPTERS: Chapter[] = [
     title: 'Coby',
     label: 'Coby',
     when: null,
-    caption: null,
+    caption: 'Cindy’s family dog, Coby, came to hang out for a couple months and we got to practice being dog owners. He’s a 13 year old papillon :-)',
     photos: [
       { src: `${PH}/coby/01.webp`, alt: 'Coby in a corn maze face cutout' },
       { src: `${PH}/coby/02.webp`, alt: 'Coby on a bench by the river' },
@@ -325,8 +327,35 @@ export const CHAPTERS: Chapter[] = [
       src: `${OBJ}/coby.webp`,
       aspect: 807 / 573,
       alt: 'Coby, asleep',
-      narrow: { x: 6, y: 182, w: 60, r: -4 },
-      wide: { x: 42, y: 36, w: 29, r: -6 },
+      narrow: { x: 67, y: -42.8, w: 60, r: -4 },
+      wide: { x: 76.4, y: -24.1, w: 29, r: -6 },
+    },
+  },
+  {
+    id: 'odds-ends',
+    title: 'Odds and ends',
+    label: 'odds & ends',
+    when: null,
+    caption: 'Some extra moments that brought us joy :-)',
+    photos: [
+      { src: `${PH}/odds-ends/03.webp`, alt: 'Cindy grinning with a coffee on a quick stop in Banff', caption: 'A quick stop in Banff for Cindy' },
+      { src: `${PH}/odds-ends/01.webp`, alt: 'Friends stretching hand-pulled noodles together at home', caption: 'Hand-pulled noodle night' },
+      { src: `${PH}/odds-ends/04.webp`, alt: 'Friends crowded together at a party under big black balloons, shot on film', caption: 'Flex reunion at Rebecca’s bday party' },
+      { src: `${PH}/odds-ends/05.webp`, alt: 'A Wicked Playbill held up in the Gershwin Theatre before the show', caption: 'Wicked on Broadway' },
+      { src: `${PH}/odds-ends/06.webp`, alt: 'Three friends smiling on a bench on a string-lit street at night, sharing a bubble waffle', caption: 'Cindy with Maurene and Sarah in SF' },
+      { src: `${PH}/odds-ends/07.webp`, alt: 'Five family members of three generations gathered on a covered porch', caption: 'The Qian side of Cindy’s family' },
+      { src: `${PH}/odds-ends/08.webp`, alt: 'Ian in a yellow apron raising a cup of Chianti beside a plate of bruschetta', caption: 'Italian cooking class' },
+      { src: `${PH}/odds-ends/09.webp`, alt: 'Throwing a shaka next to a street kiosk reading Congrats New York Knicks, 2026 NBA Champions', caption: 'Knicks in 5' },
+      { src: `${PH}/odds-ends/10.webp`, alt: 'Friends clinking glasses over a home-cooked spread of mapo tofu, cucumbers, steamed fish and dumplings', caption: 'Chinese New Year' },
+      { src: `${PH}/odds-ends/11.webp`, alt: 'Friends bundled in parkas taking a selfie in a snowy park', caption: 'Snow day' },
+    ],
+    photoSlots: 0,
+    object: {
+      src: `${OBJ}/odds-ends.webp`,
+      aspect: 620 / 540,
+      alt: 'A loose pile of snapshots',
+      narrow: { x: 102.2, y: -2.5, w: 42, r: 4 },
+      wide: { x: 42.3, y: 36.6, w: 23, r: 4 },
     },
   },
 ]
@@ -349,9 +378,9 @@ export const LINKS: BedLink[] = [
     to: '/2023',
     src: `${OBJ}/card-2023.webp`,
     aspect: 760 / 557,
-    alt: 'Our 2023 holiday card. Opens the 2023 site',
-    narrow: { x: 4, y: 268, w: 44, r: -4 },
-    wide: { x: 38, y: 64, w: 13, r: -4 },
+    alt: 'Our 2023 holiday card',
+    narrow: { x: 40.5, y: 135.7, w: 37, r: -4 },
+    wide: { x: -3.6, y: 37.4, w: 18, r: -4 },
   },
   {
     id: 'card-2024',
@@ -359,9 +388,9 @@ export const LINKS: BedLink[] = [
     to: '/2024',
     src: `${OBJ}/card-2024.webp`,
     aspect: 547 / 760,
-    alt: 'Our 2024 holiday card. Opens the 2024 site',
-    narrow: { x: 58, y: 264, w: 30, r: 5 },
-    wide: { x: 54, y: 61, w: 8.5, r: 5 },
+    alt: 'Our 2024 holiday card',
+    narrow: { x: 82.3, y: 131.1, w: 26, r: 5 },
+    wide: { x: 10, y: 46.3, w: 12.5, r: 5 },
   },
   {
     id: 'card-2025',
@@ -369,9 +398,9 @@ export const LINKS: BedLink[] = [
     to: '/2025',
     src: `${OBJ}/card-2025.webp`,
     aspect: 559 / 760,
-    alt: 'Our 2025 holiday card. Opens the 2025 site',
-    narrow: { x: 8, y: 318, w: 30, r: -3 },
-    wide: { x: 66, y: 62, w: 8.5, r: -3 },
+    alt: 'Our 2025 holiday card',
+    narrow: { x: 111.7, y: 121.9, w: 26, r: -3 },
+    wide: { x: 32.7, y: 57.3, w: 12.5, r: -3 },
   },
   {
     id: 'polaroid-2026',
@@ -380,10 +409,10 @@ export const LINKS: BedLink[] = [
     src: `${OBJ}/polaroid-2026.webp`,
     aspect: 467 / 560,
     alt: 'A polaroid of this year’s card photo. Shows the welcome again',
-    narrow: { x: 54, y: 320, w: 28, r: 6 },
-    wide: { x: 78, y: 62, w: 8, r: 6 },
+    narrow: { x: -6.7, y: 96.5, w: 28, r: 6 },
+    wide: { x: 45.7, y: 60.1, w: 11, r: 6 },
   },
 ]
 
-/** Bed height in % of its width, per layout. */
-export const BED_HEIGHT = { narrow: 373, wide: 90 }
+/** Bed height in % of its width. */
+export const BED_HEIGHT = { narrow: 430, wide: 99 }

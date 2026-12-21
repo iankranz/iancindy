@@ -17,7 +17,7 @@ function subscribeToReducedMotion(onChange: () => void) {
 
 /**
  * A chapter's photos one at a time, big, advancing on their own like the
- * welcome flipbook (slower, with a fade). Swipe, arrows or dots to move,
+ * welcome flipbook (slower, with a fade). Swipe or tap a dot to move,
  * and tap a photo to open it full screen. Any manual move pauses it.
  */
 export default function Slideshow({ slides, onOpen }: { slides: Slide[]; onOpen: (index: number) => void }) {
@@ -76,11 +76,14 @@ export default function Slideshow({ slides, onOpen }: { slides: Slide[]; onOpen:
         ))}
         {slide.group && <span className={styles.slideGroup}>{slide.group}</span>}
       </div>
+      {slides.some((s) => s.caption) && (
+        // Keeps its height when a photo has no caption, so nothing jumps
+        <p className={styles.slideCaption} aria-live="polite">
+          {slide.caption ?? '\u00a0'}
+        </p>
+      )}
       {slides.length > 1 && (
         <div className={styles.slideControls}>
-          <button type="button" onClick={() => goTo(current - 1)} aria-label="Previous photo">
-            ←
-          </button>
           <div className={styles.slideDots}>
             {slides.map((s, i) => (
               <button
@@ -105,9 +108,6 @@ export default function Slideshow({ slides, onOpen }: { slides: Slide[]; onOpen:
                 <path d="M8 5l11 7-11 7z" fill="currentColor" />
               )}
             </svg>
-          </button>
-          <button type="button" onClick={() => goTo(current + 1)} aria-label="Next photo">
-            →
           </button>
         </div>
       )}

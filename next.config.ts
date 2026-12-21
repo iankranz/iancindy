@@ -12,8 +12,12 @@ const nextConfig: NextConfig = {
     ]);
   },
   // /cindy2025 moved to /2025/cindy; keep the old (already shared) URL working.
+  // The home page is this year's card (temporary, so next year can move it).
   async redirects() {
-    return [{ source: "/cindy2025", destination: "/2025/cindy", permanent: true }];
+    return [
+      { source: "/cindy2025", destination: "/2025/cindy", permanent: true },
+      { source: "/", destination: "/2026", permanent: false },
+    ];
   },
   webpack: (config, { isServer }) => {
     // Handle face-api.js and TensorFlow.js for client-side only

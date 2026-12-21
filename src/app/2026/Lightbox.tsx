@@ -1,8 +1,9 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useCallback, useRef } from 'react'
 import type { ChapterPhoto } from './chapters'
 import styles from './page.module.css'
+import { useDialog } from './useDialog'
 
 /**
  * Full-screen view of one photo, opened from a chapter's gallery. Arrows,
@@ -17,18 +18,15 @@ export default function Lightbox({
   index: number | null
   onChange: (index: number | null) => void
 }) {
-  const ref = useRef<HTMLDialogElement>(null)
   const swipeFrom = useRef<number | null>(null)
   const photo = index === null ? null : photos[index]
   const prev = index !== null && index > 0 ? index - 1 : null
   const next = index !== null && index < photos.length - 1 ? index + 1 : null
 
-  useEffect(() => {
-    const d = ref.current
-    if (!d) return
-    if (photo && !d.open) d.showModal()
-    if (!photo && d.open) d.close()
-  }, [photo])
+  const { ref, requestClose, onCancel } = useDialog(
+    photo !== null,
+    useCallback(() => onChange(null), [onChange])
+  )
 
   return (
     <dialog
@@ -36,9 +34,10 @@ export default function Lightbox({
       className={styles.lightbox}
       aria-label="Photo"
       onClose={() => onChange(null)}
+      onCancel={onCancel}
       onClick={(e) => {
         // Tapping the dark area around the photo closes it
-        if (e.target === e.currentTarget) onChange(null)
+        if (e.target === e.currentTarget) requestClose()
       }}
       onKeyDown={(e) => {
         if (e.key === 'ArrowLeft' && prev !== null) onChange(prev)
@@ -65,12 +64,12 @@ export default function Lightbox({
             src={photo.src}
             alt={photo.alt}
             draggable={false}
-            onClick={() => onChange(null)}
+            onClick={requestClose}
           />
           <button
             type="button"
             className={styles.lightboxClose}
-            onClick={() => onChange(null)}
+            onClick={requestClose}
             aria-label="Close photo"
           >
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
