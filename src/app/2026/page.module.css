@@ -1,0 +1,1442 @@
+/* 2026: the duvet recap. Everything sits on a white grid duvet like the one
+   in the photoshoot. */
+
+.page {
+  --red: #e3170a;
+  --ink: #1a1a1a;
+  --sheet: #f6f5f2;
+  --grid: #dcdad5;
+  /* A canvas, not a page: it fills the screen and never scrolls (useBedPan) */
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background-color: var(--sheet);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  /* The grid is drawn on the canvas, so it pans and zooms with it */
+  background-size: calc(160px * var(--s, 1)) calc(160px * var(--s, 1));
+  background-position: var(--px, 0px) var(--py, 0px);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  color: var(--ink);
+  font-family: var(--font-inter), system-ui, sans-serif;
+}
+
+/* ---------- Canvas ----------
+   The heading and the bed share one fixed-size canvas (1200px wide, see
+   useBedPan) that pans with --px / --py and zooms with --s. Sizes inside
+   it are fixed; the zoom scales everything together. */
+
+.canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1200px;
+  transform: translate(var(--px, 0px), var(--py, 0px)) scale(var(--s, 1));
+  transform-origin: 0 0;
+}
+
+/* Recenter glides instead of jumping */
+.page[data-glide] {
+  transition: background-position 450ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-size 450ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.page[data-glide] .canvas {
+  transition: transform 450ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Layout editor, phone layout on a big screen: a phone-sized window.
+   Centred with margins (not a transform) so fixed things stay on screen. */
+.page[data-frame] {
+  inset: 0;
+  width: 390px;
+  height: min(844px, calc(100dvh - 40px));
+  margin: auto;
+  border: 12px solid #111;
+  border-radius: 48px;
+  box-shadow:
+    0 0 0 100vmax #2a2a2a,
+    0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+/* ---------- Header ---------- */
+
+.header {
+  /* Room for the string of lights along the top */
+  padding: 120px 48px 0;
+}
+
+.year {
+  margin: 0;
+  font-family: var(--font-anybody), sans-serif;
+  font-weight: 900;
+  font-stretch: 150%;
+  fill: var(--red);
+  line-height: 0;
+}
+
+.yearWord {
+  display: block;
+  width: 100%;
+  height: 150px;
+  overflow: visible;
+}
+
+.intro {
+  margin: 12px 0 0;
+  max-width: 42ch;
+  font-size: 18px;
+  line-height: 1.45;
+}
+
+/* The lights sentence gets its own line */
+.introLine {
+  display: block;
+}
+
+/* ---------- The bed ----------
+   Items are placed in % of the bed's width (cqw). */
+
+.bedWrap {
+  container: bed / inline-size;
+}
+
+.bed {
+  position: relative;
+  /* Things dragged onto the sign-off stay on top of it */
+  z-index: 2;
+  /* Only the objects take taps, so the lights' targets show through */
+  pointer-events: none;
+  height: calc(var(--bed-hw) * 1cqw);
+}
+
+/* Make the bed: everything floats back into place */
+.bed[data-tidying] .item {
+  transition: transform 700ms cubic-bezier(0.3, 1.25, 0.5, 1);
+}
+
+.item {
+  pointer-events: auto;
+  --x: var(--wx);
+  --y: var(--wy);
+  --w: var(--ww);
+  --r: var(--wr);
+  position: absolute;
+  left: calc(var(--x) * 1cqw);
+  top: calc(var(--y) * 1cqw + 8cqw);
+  width: calc((var(--w) + var(--dw, 0)) * 1cqw);
+  transform: translate(calc(var(--dx, 0) * 1cqw), calc(var(--dy, 0) * 1cqw)) rotate(calc(var(--r) + var(--dr, 0) * 1deg));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  /* Touches on an item drag it instead of scrolling the page */
+  touch-action: none;
+  transition: transform 180ms ease;
+}
+
+.item[data-lifted] {
+  transform: translate(calc(var(--dx, 0) * 1cqw), calc(var(--dy, 0) * 1cqw)) rotate(calc(var(--r) + var(--dr, 0) * 1deg)) scale(1.08);
+  transition: none;
+  cursor: grabbing;
+}
+
+.item[data-lifted] .cutout {
+  filter: drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff)
+    drop-shadow(0 -2px 0 #fff) drop-shadow(0 18px 16px rgba(0, 0, 0, 0.28));
+}
+
+
+@media (hover: hover) {
+  .item:not([data-lifted]):hover {
+    transform: translate(calc(var(--dx, 0) * 1cqw), calc(var(--dy, 0) * 1cqw - 4px)) rotate(calc(var(--r) + var(--dr, 0) * 1deg))
+      scale(1.04);
+  }
+}
+
+button.item:focus-visible {
+  outline: 3px solid #1d4fd8;
+  outline-offset: 6px;
+  border-radius: 8px;
+}
+
+/* Die-cut sticker look: a thin white edge plus a soft shadow on the duvet */
+.cutout {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  /* The renders carry their own soft shadow */
+}
+
+.label {
+  margin-top: 4px;
+  padding: 2px 8px;
+  font-family: var(--font-hand), cursive;
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 999px;
+}
+
+/* Shown once something has been moved. Sticks to the bottom of the screen
+   while the bed scrolls by, then settles under it. */
+.tidy {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 1200;
+  padding: 0 16px;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.tidyButton {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  white-space: nowrap;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 22px;
+  border: 2px solid var(--ink);
+  background: #fff;
+  color: var(--ink);
+  font: 600 14px var(--font-inter), system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.tidyButton:focus-visible {
+  outline: 3px solid #1d4fd8;
+  outline-offset: 2px;
+}
+
+/* ---------- Chapter sheet ----------
+   A bottom sheet on phones, a centred card on bigger screens. */
+
+.sheet {
+  user-select: text;
+  -webkit-user-select: text;
+  width: 100%;
+  max-width: 100%;
+  /* Phones: nearly the whole screen */
+  height: 95vh;
+  height: 95dvh;
+  max-height: 95vh;
+  max-height: 95dvh;
+  margin: auto 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 20px 20px 0 0;
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--font-inter), system-ui, sans-serif;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.25);
+  overscroll-behavior: contain;
+}
+
+.sheet[open] {
+  display: flex;
+  flex-direction: column;
+  animation: sheetUp 260ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.sheet::backdrop {
+  background: rgba(20, 20, 20, 0.45);
+  animation: fadeIn 260ms ease;
+}
+
+/* Closing plays the opening backwards before the dialog goes away */
+.sheet[data-closing] {
+  animation: sheetDown 200ms ease-in forwards;
+}
+
+.sheet[data-closing]::backdrop {
+  animation: fadeOut 200ms ease-in forwards;
+}
+
+@keyframes sheetUp {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+
+@keyframes sheetDown {
+  to {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fadeOut {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Stepping to the next or previous chapter slides the new one in */
+.sheetInner[data-dir='next'] .sheetBody {
+  animation: fromRight 320ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.sheetInner[data-dir='prev'] .sheetBody {
+  animation: fromLeft 320ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+@keyframes fromRight {
+  from {
+    transform: translateX(48px);
+    opacity: 0;
+  }
+}
+
+@keyframes fromLeft {
+  from {
+    transform: translateX(-48px);
+    opacity: 0;
+  }
+}
+
+@media (min-width: 700px) {
+  .sheet {
+    width: min(760px, calc(100% - 48px));
+    height: fit-content;
+    max-height: 92dvh;
+    margin: auto;
+    border-radius: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet[open],
+  .sheet[data-closing],
+  .sheet::backdrop,
+  .sheet[data-closing]::backdrop,
+  .sheetInner .sheetBody,
+  .bed[data-tidying] .item,
+  .page[data-glide],
+  .page[data-glide] .canvas {
+    animation: none;
+    transition: none;
+  }
+
+  .item {
+    transition: none;
+  }
+}
+
+.sheetInner {
+  /* Fill the sheet but never outgrow it, so the chapter nav always shows */
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+  max-height: 100%;
+}
+
+.sheetTop {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 48px;
+  flex: none;
+}
+
+.grabber {
+  width: 40px;
+  height: 5px;
+  border-radius: 3px;
+  background: #ccc;
+}
+
+.close {
+  position: absolute;
+  right: 6px;
+  top: 2px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 22px;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.close:focus-visible,
+.sheetNav button:focus-visible {
+  outline: 3px solid #1d4fd8;
+  outline-offset: 2px;
+}
+
+.sheetBody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  /* Room under the text for the floating chapter buttons */
+  padding: 0 20px calc(92px + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 960px) {
+  .sheetBody {
+    padding-bottom: 24px;
+  }
+}
+
+.sheetHead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.sheetObject {
+  flex: none;
+  width: 64px;
+}
+
+.sheetTitle {
+  margin: 0;
+  font-family: var(--font-anybody), sans-serif;
+  font-weight: 900;
+  font-stretch: 130%;
+  font-size: clamp(28px, 7vw, 36px);
+  line-height: 1.05;
+  color: var(--red);
+}
+
+.when {
+  margin: 6px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #555;
+}
+
+.caption {
+  margin: 12px 0 0;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.tidbit {
+  display: inline-block;
+  margin: 12px 8px 0 0;
+  padding: 6px 10px;
+  background: #fff8dc;
+  border: 1px solid #e3d39a;
+  border-radius: 4px;
+  font-family: var(--font-hand), cursive;
+  font-size: 15px;
+  transform: rotate(-1.5deg);
+}
+
+/* ---------- Chapter slideshow ---------- */
+
+.slideshow {
+  margin: 0 -12px;
+}
+
+.slides {
+  position: relative;
+  /* Leaves room for the title and chapter nav on short screens */
+  height: calc(95vh - 300px);
+  height: calc(95dvh - 300px);
+  min-height: 180px;
+  cursor: zoom-in;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+@media (min-width: 700px) {
+  .slides {
+    height: min(55vh, 600px, calc(100vh - 320px));
+    height: min(55dvh, 600px, calc(100dvh - 320px));
+  }
+}
+
+.slide,
+.slideVisible {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: opacity 500ms ease;
+}
+
+.slide {
+  opacity: 0;
+}
+
+.slideGroup {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #fff;
+  font-family: var(--font-hand), cursive;
+  font-size: 17px;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.slideCaption {
+  margin: 8px 12px 0;
+  text-align: center;
+  font-family: var(--font-hand), cursive;
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+.slideControls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px 0;
+}
+
+/* Balances the play button so the dots sit in the middle */
+.slideControls::before {
+  content: '';
+  flex: none;
+  width: 44px;
+}
+
+.slideControls > button {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 22px;
+  background: none;
+  color: var(--ink);
+  font: 700 18px var(--font-inter), system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.slideDots {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.dot,
+.dotOn {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.dot::after,
+.dotOn::after {
+  content: '';
+  display: block;
+  width: 8px;
+  height: 8px;
+  margin: auto;
+  border-radius: 50%;
+  background: #ccc;
+}
+
+.dotOn::after {
+  background: var(--red);
+}
+
+.slideControls button:focus-visible {
+  outline: 3px solid #1d4fd8;
+  outline-offset: 1px;
+}
+
+
+/* Prev / next chapter: little copies of their objects, floating over the
+   bottom corners on phones and beside the card on bigger screens */
+.sheetNav {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sheetNav button {
+  position: absolute;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 60px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 30px;
+  background: #fff;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.22);
+  color: var(--ink);
+  font: 600 20px var(--font-inter), system-ui, sans-serif;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 150ms ease;
+}
+
+.sheetNav button:first-child {
+  left: 14px;
+}
+
+.sheetNav button:last-child {
+  right: 14px;
+}
+
+.sheetNav img {
+  width: 48px;
+  height: 44px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.18));
+  transition: transform 150ms ease;
+}
+
+@media (hover: hover) {
+  .sheetNav button:hover img {
+    transform: scale(1.08) rotate(-3deg);
+  }
+}
+
+.sheetNav button:active {
+  transform: scale(0.95);
+}
+
+@media (min-width: 960px) {
+  .sheet {
+    overflow: visible;
+  }
+
+  .sheetNav {
+    /* Out past the card's edges */
+    left: -96px;
+    right: -96px;
+  }
+
+  .sheetNav button {
+    bottom: auto;
+    top: 50%;
+    flex-direction: column;
+    gap: 2px;
+    width: 76px;
+    height: auto;
+    padding: 10px 0 8px;
+    border-radius: 38px;
+    translate: 0 -50%;
+  }
+
+  .sheetNav button:first-child {
+    left: 0;
+  }
+
+  .sheetNav button:last-child {
+    right: 0;
+  }
+
+  /* Arrow under the object on both sides */
+  .sheetNav button:first-child span {
+    order: 1;
+  }
+}
+
+/* ---------- Footer ---------- */
+
+.footer {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  z-index: 1100;
+  pointer-events: none;
+}
+
+.love {
+  margin: 0;
+  font-family: var(--font-hand), cursive;
+  font-size: clamp(18px, 2vw, 24px);
+  background: rgba(255, 255, 255, 0.85);
+  padding: 2px 12px;
+  border-radius: 999px;
+}
+
+/* ---------- Front door ----------
+   The coming-soon flipbook, over the card until "Take a peek". */
+
+.door {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: var(--ink);
+  transition:
+    transform 700ms cubic-bezier(0.65, 0, 0.35, 1),
+    opacity 700ms ease;
+}
+
+/* Lifts away like a duvet being pulled back */
+.doorLeaving {
+  transform: translateY(-100%);
+  pointer-events: none;
+}
+
+/* Coming back from the polaroid: the duvet drops back down */
+.doorReturn {
+  animation: doorDrop 700ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.doorReturn .doorPanel {
+  animation: cardIn 500ms 450ms cubic-bezier(0.2, 1.2, 0.4, 1) both;
+}
+
+@keyframes doorDrop {
+  from {
+    transform: translateY(-100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .doorLeaving {
+    transform: none;
+    opacity: 0;
+  }
+
+  .doorReturn,
+  .doorReturn .doorPanel {
+    animation: none;
+  }
+}
+
+.doorContent {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding: clamp(12px, 2vmin, 24px);
+  padding-bottom: 96px;
+  pointer-events: none;
+}
+
+.doorPanel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  max-width: 760px;
+  padding: 16px 16px 16px 22px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  pointer-events: auto;
+}
+
+.doorMessage {
+  margin: 0;
+  font-family: var(--font-hand), cursive;
+  font-size: clamp(17px, 1.8vw, 21px);
+  line-height: 1.35;
+}
+
+.doorButton {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 56px;
+  padding: 0 28px;
+  border: none;
+  border-radius: 28px;
+  background: var(--red);
+  color: #fff;
+  font: 800 19px var(--font-inter), system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.doorButton:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--ink);
+}
+
+/* Phones: chunkier words and a stacked panel, clear of the pause button */
+@media (max-aspect-ratio: 7/10) {
+  .doorPanel {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 18px;
+  }
+
+  .doorButton {
+    width: 100%;
+  }
+}
+
+/* ---------- Full-size photo ---------- */
+
+.lightbox {
+  width: 100vw;
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overscroll-behavior: contain;
+  touch-action: pan-y pinch-zoom;
+}
+
+.lightbox[open] {
+  display: grid;
+  place-items: center;
+}
+
+.lightbox::backdrop {
+  background: rgba(10, 10, 10, 0.96);
+  animation: fadeIn 200ms ease;
+}
+
+.lightbox[open] {
+  animation: zoomIn 220ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.lightbox[data-closing],
+.lightbox[data-closing]::backdrop {
+  animation: fadeOut 200ms ease-in forwards;
+}
+
+@keyframes zoomIn {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lightbox[open],
+  .lightbox::backdrop {
+    animation: none;
+  }
+}
+
+.lightboxImage {
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 120px);
+  border-radius: 8px;
+  object-fit: contain;
+  cursor: zoom-out;
+  user-select: none;
+}
+
+.lightboxClose,
+.lightboxNav {
+  position: fixed;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink);
+  font: 700 22px var(--font-inter), system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.lightboxClose {
+  top: calc(12px + env(safe-area-inset-top));
+  right: 12px;
+}
+
+.lightboxNav {
+  bottom: calc(16px + env(safe-area-inset-bottom));
+}
+
+.lightboxNav:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.lightboxPrev {
+  left: 16px;
+}
+
+.lightboxNext {
+  right: 16px;
+}
+
+.lightboxCount {
+  position: fixed;
+  bottom: calc(28px + env(safe-area-inset-bottom));
+  left: 50%;
+  margin: 0;
+  transform: translateX(-50%);
+  color: #fff;
+  font: 600 15px var(--font-inter), system-ui, sans-serif;
+}
+
+/* Wider screens have room for the arrows beside the photo */
+@media (min-width: 700px) {
+  .lightboxImage {
+    max-width: calc(100vw - 160px);
+    max-height: calc(100dvh - 48px);
+  }
+
+  .lightboxNav {
+    top: 50%;
+    bottom: auto;
+    transform: translateY(-50%);
+  }
+
+  .lightboxPrev {
+    left: 24px;
+  }
+
+  .lightboxNext {
+    right: 24px;
+  }
+}
+
+/* ---------- Layout editor (/2026#layout) ---------- */
+
+.item[data-selected] {
+  outline: 2px dashed #1d4fd8;
+  outline-offset: 4px;
+}
+
+.editor {
+  position: fixed;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  z-index: 1500;
+  width: min(560px, calc(100% - 24px));
+  padding: 12px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+  font: 14px var(--font-inter), system-ui, sans-serif;
+  color: var(--ink);
+}
+
+.editorHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.editor[data-collapsed] {
+  width: auto;
+  padding: 6px 12px 6px 6px;
+}
+
+.editor[data-collapsed] .editorHead {
+  margin-bottom: 0;
+}
+
+.editorToggle {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #eee;
+  color: var(--ink);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.editorPaste {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.editorModes {
+  display: inline-flex;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.editorModes button {
+  padding: 4px 12px;
+  border: 0;
+  background: #fff;
+  color: var(--ink);
+  font: 600 13px var(--font-inter), system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.editorModes button[aria-pressed='true'] {
+  background: var(--ink);
+  color: #fff;
+}
+
+/* Beside the phone frame instead of over it */
+.page[data-frame] .editor {
+  left: 24px;
+  bottom: 24px;
+  transform: none;
+  width: min(360px, calc(50% - 230px));
+}
+
+/* The sign-off and buttons stay with the phone */
+.page[data-frame] .love {
+  display: none;
+}
+
+.editorHint {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: #555;
+}
+
+.editorRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.editorRow button {
+  min-height: 40px;
+  min-width: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--ink);
+  background: #fff;
+  color: var(--ink);
+  font: 600 14px var(--font-inter), system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.editorRow button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.editorRow .editorPrimary {
+  margin-left: auto;
+  background: var(--ink);
+  color: #fff;
+}
+
+.editorOut {
+  width: 100%;
+  height: 120px;
+  margin-top: 8px;
+  font: 12px ui-monospace, monospace;
+}
+
+/* ---------- String lights (StringLights.tsx) ----------
+   A strand of C9 bulbs looping around the canvas that everyone shares. */
+
+.strand {
+  /* Spans the whole canvas, under the objects; only the bulbs take taps */
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* In the layout editor the wire comes to the top so its points can be grabbed */
+.strand[data-editing] {
+  z-index: 5;
+}
+
+/* Layout editor: the points the wire passes through */
+.routeHandle {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #1d4fd8;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+  z-index: 50;
+}
+
+.routeHandle[data-picked] {
+  background: var(--red);
+}
+
+.routeRemove {
+  position: absolute;
+  left: 14px;
+  top: -20px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  font: 700 15px/24px var(--font-inter), system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.wire {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.wire path {
+  /* Lying on the duvet: a soft contact shadow, lit from above */
+  filter: drop-shadow(0 1.5px 1px rgba(0, 0, 0, 0.28));
+  fill: none;
+  stroke: #1f3a24;
+  stroke-width: 1.75px;
+  vector-effect: non-scaling-stroke;
+}
+
+.wire circle {
+  fill: #1f3a24;
+}
+
+.bulb {
+  --w: 30px;
+  position: absolute;
+  left: var(--bx);
+  top: var(--by);
+  width: calc(var(--w) * 1.9);
+  height: calc(var(--w) * 2.6);
+  margin-left: calc(var(--w) * -0.95);
+  padding: 0;
+  border: 0;
+  background: none;
+  pointer-events: none;
+  transform: rotate(var(--tilt));
+  transform-origin: 50% 0;
+  /* Rotates with the bulb, so it stays even all round */
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.3));
+  -webkit-tap-highlight-color: transparent;
+}
+
+.socket {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: calc(var(--w) * 0.5);
+  height: calc(var(--w) * 0.62);
+  transform: translateX(-50%);
+  border-radius: 3px 3px 2px 2px;
+  background: linear-gradient(90deg, #14291a, #2f5136 45%, #14291a);
+}
+
+/* C9: a fat teardrop, point down */
+.glass {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--w) * 0.5);
+  width: var(--w);
+  height: calc(var(--w) * 1.45);
+  transform: translateX(-50%);
+  border-radius: 50% 50% 50% 50% / 38% 38% 62% 62%;
+  background:
+    radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.55), transparent 28%),
+    radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--c) 55%, #333), color-mix(in srgb, var(--c) 30%, #111));
+  opacity: 0.75;
+  transition:
+    background 200ms ease,
+    box-shadow 200ms ease,
+    opacity 200ms ease;
+}
+
+.bulb[data-on] .glass {
+  opacity: 1;
+  background:
+    radial-gradient(circle at 38% 30%, rgba(255, 255, 255, 0.95), transparent 30%),
+    radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--c) 70%, #fff), var(--c));
+  box-shadow:
+    0 0 calc(var(--w) * 0.5) calc(var(--w) * 0.15) color-mix(in srgb, var(--c) 70%, transparent),
+    0 0 calc(var(--w) * 1.6) calc(var(--w) * 0.5) color-mix(in srgb, var(--c) 30%, transparent);
+}
+
+.bulb[data-flicker] .glass {
+  animation: flicker 900ms steps(1) both;
+}
+
+@keyframes flicker {
+  0%,
+  30%,
+  60% {
+    filter: brightness(1.8);
+  }
+  15%,
+  45%,
+  75% {
+    filter: brightness(0.5);
+  }
+  100% {
+    filter: none;
+  }
+}
+
+/* Tap targets for the bulbs, above the objects (the bulbs themselves are under) */
+.strandHits {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.bulbHit {
+  --w: 30px;
+  position: absolute;
+  left: var(--bx);
+  top: var(--by);
+  width: calc(var(--w) * 1.3);
+  height: calc(var(--w) * 2);
+  margin-left: calc(var(--w) * -0.65);
+  padding: 0;
+  border: 0;
+  border-radius: 40%;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  transform: rotate(var(--tilt));
+  transform-origin: 50% 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bulbHit:focus-visible {
+  outline: 3px solid #1d4fd8;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bulb[data-flicker] .glass {
+    animation: none;
+  }
+}
+
+/* When the flipbook gets cropped, keep more of the bed than the wall */
+.door img {
+  object-position: center 75%;
+}
+
+/* ---------- Past card interstitial ---------- */
+
+.cardSheet {
+  width: min(440px, calc(100% - 32px));
+  max-height: 92dvh;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: var(--sheet);
+  color: var(--ink);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  overscroll-behavior: contain;
+}
+
+.cardSheet[open] {
+  animation: cardIn 340ms cubic-bezier(0.2, 1.2, 0.4, 1);
+}
+
+.cardSheet::backdrop {
+  background: rgba(20, 20, 20, 0.5);
+  animation: fadeIn 260ms ease;
+}
+
+.cardSheet[data-closing] {
+  animation: sheetDown 200ms ease-in forwards;
+}
+
+.cardSheet[data-closing]::backdrop {
+  animation: fadeOut 200ms ease-in forwards;
+}
+
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: scale(0.85) rotate(-4deg);
+  }
+}
+
+.cardSheetInner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 48px 24px 28px;
+}
+
+.cardSheetInner .close {
+  top: 6px;
+}
+
+.cardSheetArt {
+  width: auto;
+  max-width: 100%;
+  max-height: 52dvh;
+  object-fit: contain;
+  transform: rotate(-2deg);
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.22));
+}
+
+.cardSheetTitle {
+  margin: 6px 0 0;
+  font-family: var(--font-anybody), sans-serif;
+  font-weight: 900;
+  font-stretch: 150%;
+  font-size: 40px;
+  line-height: 1;
+  color: var(--red);
+}
+
+.cardSheetInner .doorButton {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cardSheet[open],
+  .cardSheet::backdrop,
+  .cardSheet[data-closing],
+  .cardSheet[data-closing]::backdrop {
+    animation: none;
+  }
+}
+
+/* ---------- Phones ----------
+   A narrower canvas (400px, see useBedPan) with its own arrangement, so
+   things are bigger on a small screen. Same breakpoint as useLayout. The
+   layout editor can force either one with data-layout on the canvas. */
+@media (max-width: 699px) {
+  .canvas:not([data-layout='wide']) {
+    width: 400px;
+  }
+
+  .canvas:not([data-layout='wide']) .header {
+    padding: 104px 16px 0;
+  }
+
+  .canvas:not([data-layout='wide']) .yearWord {
+    height: 64px;
+  }
+
+  .canvas:not([data-layout='wide']) .intro {
+    font-size: 16px;
+  }
+
+  .canvas:not([data-layout='wide']) .bed {
+    height: calc(var(--bed-hn) * 1cqw);
+  }
+
+  .canvas:not([data-layout='wide']) .item {
+    --x: var(--nx);
+    --y: var(--ny);
+    --w: var(--nw);
+    --r: var(--nr);
+  }
+
+  .canvas:not([data-layout='wide']) .label {
+    font-size: 13px;
+  }
+
+  .canvas:not([data-layout='wide']) .bulb,
+  .canvas:not([data-layout='wide']) .bulbHit {
+    --w: 16px;
+  }
+
+  .canvas:not([data-layout='wide']) .wire path {
+    stroke-width: 1.1px;
+  }
+}
+
+.canvas[data-layout='narrow'] {
+  width: 400px;
+}
+
+.canvas[data-layout='narrow'] .header {
+  padding: 104px 16px 0;
+}
+
+.canvas[data-layout='narrow'] .yearWord {
+  height: 64px;
+}
+
+.canvas[data-layout='narrow'] .intro {
+  font-size: 16px;
+}
+
+.canvas[data-layout='narrow'] .bed {
+  height: calc(var(--bed-hn) * 1cqw);
+}
+
+.canvas[data-layout='narrow'] .item {
+  --x: var(--nx);
+  --y: var(--ny);
+  --w: var(--nw);
+  --r: var(--nr);
+}
+
+.canvas[data-layout='narrow'] .label {
+  font-size: 13px;
+}
+
+.canvas[data-layout='narrow'] .bulb,
+.canvas[data-layout='narrow'] .bulbHit {
+  --w: 16px;
+}
+
+.canvas[data-layout='narrow'] .wire path {
+  stroke-width: 1.1px;
+}
