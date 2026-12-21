@@ -78,7 +78,6 @@ export const CHAPTERS: Chapter[] = [
     when: null,
     caption: null,
     photos: [
-      { src: `${PH}/iceland/01.webp`, alt: 'Ian and Cindy on a black-pebble beach in Iceland' },
       { src: `${PH}/iceland/02.webp`, alt: 'Ian and Cindy in front of the Gerðuberg basalt columns' },
       { src: `${PH}/iceland/03.webp`, alt: 'Ian and Cindy at Búðir black church' },
       { src: `${PH}/iceland/04.webp`, alt: 'Selfie with friends at Öxarárfoss waterfall' },
