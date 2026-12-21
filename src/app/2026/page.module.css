@@ -88,9 +88,14 @@
 
 .intro {
   margin: 12px 0 0;
-  max-width: 36ch;
+  max-width: 42ch;
   font-size: 18px;
   line-height: 1.45;
+}
+
+/* Big screens: the lights sentence gets its own line */
+.introLine {
+  display: block;
 }
 
 /* ---------- The bed ----------
@@ -1364,6 +1369,10 @@ button.item:focus-visible {
     font-size: 13px;
   }
 
+  .canvas:not([data-layout='wide']) .introLine {
+    display: inline;
+  }
+
   .canvas:not([data-layout='wide']) .bulb {
     --w: 16px;
   }
@@ -1402,6 +1411,10 @@ button.item:focus-visible {
 
 .canvas[data-layout='narrow'] .label {
   font-size: 13px;
+}
+
+.canvas[data-layout='narrow'] .introLine {
+  display: inline;
 }
 
 .canvas[data-layout='narrow'] .bulb {
