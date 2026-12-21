@@ -48,8 +48,9 @@ export default function Holiday2026() {
       <FrontDoor />
 
       <header className={styles.header}>
-        <h1 className={styles.year} aria-label="2026">
-          <StretchedWord word="2026" className={styles.yearWord} />
+        <h1 className={styles.year} aria-label="Happy holidays">
+          <StretchedWord word="HAPPY" className={styles.yearWord} />
+          <StretchedWord word="HOLIDAYS" className={styles.yearWord} />
         </h1>
         <p className={styles.intro}>
           Tap to open. Drag to move.
@@ -59,7 +60,6 @@ export default function Holiday2026() {
       <DuvetRecap />
 
       <footer className={styles.footer}>
-        <p className={styles.happy}>HAPPY HOLIDAYS</p>
         <p className={styles.love}>Love, Ian &amp; Cindy</p>
       </footer>
     </main>

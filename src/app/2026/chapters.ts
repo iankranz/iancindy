@@ -125,11 +125,11 @@ export const CHAPTERS: Chapter[] = [
     when: null,
     caption: null,
     photos: [
-      { src: `${PH}/kilimanjaro/01.webp`, alt: 'Cindy laughing with the Altezza plush in the tent' },
-      { src: `${PH}/kilimanjaro/02.webp`, alt: 'Cindy above the clouds at sunrise' },
       { src: `${PH}/kilimanjaro/03.webp`, alt: 'The group at the Uhuru Peak sign' },
+      { src: `${PH}/kilimanjaro/02.webp`, alt: 'Cindy above the clouds at sunrise' },
       { src: `${PH}/kilimanjaro/04.webp`, alt: 'Cindy with her mug in the tent' },
       { src: `${PH}/kilimanjaro/05.webp`, alt: 'Tea time at camp with the Altezza mugs' },
+      { src: `${PH}/kilimanjaro/01.webp`, alt: 'Cindy laughing with the Altezza bunny in the tent' },
     ],
     photoSlots: 0,
     object: {
@@ -329,6 +329,26 @@ export const CHAPTERS: Chapter[] = [
       wide: { x: 42, y: 36, w: 29, r: -6 },
     },
   },
+  {
+    id: 'odds-ends',
+    title: 'Odds and ends',
+    label: 'odds & ends',
+    when: null,
+    caption: null,
+    photos: [
+      { src: `${PH}/odds-ends/03.webp`, alt: 'Cindy grinning with a coffee on a quick stop in Banff' },
+      { src: `${PH}/odds-ends/01.webp`, alt: 'Friends stretching hand-pulled noodles together at home' },
+      { src: `${PH}/odds-ends/02.webp`, alt: 'Ian swinging away at the batting cages' },
+    ],
+    photoSlots: 0,
+    object: {
+      src: `${OBJ}/odds-ends.webp`,
+      aspect: 620 / 540,
+      alt: 'A loose pile of snapshots',
+      narrow: { x: 30, y: 372, w: 42, r: 4 },
+      wide: { x: 89, y: 50, w: 10, r: 4 },
+    },
+  },
 ]
 
 /** Things on the bed that aren't a chapter, for a lived-in look. */
@@ -351,7 +371,7 @@ export const LINKS: BedLink[] = [
     aspect: 760 / 557,
     alt: 'Our 2023 holiday card. Opens the 2023 site',
     narrow: { x: 4, y: 268, w: 44, r: -4 },
-    wide: { x: 38, y: 64, w: 13, r: -4 },
+    wide: { x: 29, y: 66, w: 18, r: -4 },
   },
   {
     id: 'card-2024',
@@ -361,7 +381,7 @@ export const LINKS: BedLink[] = [
     aspect: 547 / 760,
     alt: 'Our 2024 holiday card. Opens the 2024 site',
     narrow: { x: 58, y: 264, w: 30, r: 5 },
-    wide: { x: 54, y: 61, w: 8.5, r: 5 },
+    wide: { x: 50.5, y: 62, w: 12.5, r: 5 },
   },
   {
     id: 'card-2025',
@@ -371,7 +391,7 @@ export const LINKS: BedLink[] = [
     aspect: 559 / 760,
     alt: 'Our 2025 holiday card. Opens the 2025 site',
     narrow: { x: 8, y: 318, w: 30, r: -3 },
-    wide: { x: 66, y: 62, w: 8.5, r: -3 },
+    wide: { x: 66, y: 64, w: 12.5, r: -3 },
   },
   {
     id: 'polaroid-2026',
@@ -381,9 +401,9 @@ export const LINKS: BedLink[] = [
     aspect: 467 / 560,
     alt: 'A polaroid of this year’s card photo. Shows the welcome again',
     narrow: { x: 54, y: 320, w: 28, r: 6 },
-    wide: { x: 78, y: 62, w: 8, r: 6 },
+    wide: { x: 81, y: 65, w: 11, r: 6 },
   },
 ]
 
 /** Bed height in % of its width, per layout. */
-export const BED_HEIGHT = { narrow: 373, wide: 90 }
+export const BED_HEIGHT = { narrow: 430, wide: 99 }
