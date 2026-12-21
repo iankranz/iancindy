@@ -354,7 +354,7 @@ export const LINKS: BedLink[] = [
     to: '/2023',
     src: `${OBJ}/card-2023.webp`,
     aspect: 760 / 557,
-    alt: 'Our 2023 holiday card. Opens the 2023 site',
+    alt: 'Our 2023 holiday card',
     wide: { x: 29, y: 66, w: 18, r: -4 },
   },
   {
@@ -363,7 +363,7 @@ export const LINKS: BedLink[] = [
     to: '/2024',
     src: `${OBJ}/card-2024.webp`,
     aspect: 547 / 760,
-    alt: 'Our 2024 holiday card. Opens the 2024 site',
+    alt: 'Our 2024 holiday card',
     wide: { x: 50.5, y: 62, w: 12.5, r: 5 },
   },
   {
@@ -372,7 +372,7 @@ export const LINKS: BedLink[] = [
     to: '/2025',
     src: `${OBJ}/card-2025.webp`,
     aspect: 559 / 760,
-    alt: 'Our 2025 holiday card. Opens the 2025 site',
+    alt: 'Our 2025 holiday card',
     wide: { x: 66, y: 64, w: 12.5, r: -3 },
   },
   {

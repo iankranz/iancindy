@@ -13,17 +13,17 @@ const PREVIEW = '/images/optimized/holiday2026/DSCF2496-1200.webp'
 
 export const metadata: Metadata = {
   title: 'Ian & Cindy’s 2026',
-  description: 'Our year, spread out on the bed.',
+  description: 'Happy holidays! See what we’ve been up to in 2026.',
   openGraph: {
     title: 'Ian & Cindy’s 2026',
-    description: 'Our year, spread out on the bed.',
+    description: 'Happy holidays! See what we’ve been up to in 2026.',
     images: [{ url: PREVIEW, width: 1200, height: 857, alt: 'Ian and Cindy sitting up in bed' }],
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Ian & Cindy’s 2026',
-    description: 'Our year, spread out on the bed.',
+    description: 'Happy holidays! See what we’ve been up to in 2026.',
     images: [PREVIEW],
   },
 }
