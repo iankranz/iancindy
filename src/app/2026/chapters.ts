@@ -205,7 +205,8 @@ export const CHAPTERS: Chapter[] = [
     title: 'Ian’s solo adventures',
     label: 'Ian solo',
     when: null,
-    caption: null,
+    caption:
+      'Ian took a trip home to hang out at the lake with his family and go to the Bristol Renaissance Faire. He also took a quick trip to Pennsylvania for Joe’s bachelor party.',
     photos: [
       { src: `${PH}/ian-solo/01.webp`, alt: 'Ian and family on a pontoon boat on the lake' },
       { src: `${PH}/ian-solo/02.webp`, alt: 'The family on the deck by the lake' },
@@ -232,6 +233,7 @@ export const CHAPTERS: Chapter[] = [
       { src: `${PH}/softball/01.webp`, alt: 'The Volo softball team, with Coby' },
       { src: `${PH}/softball/02.webp`, alt: 'The team after a night game' },
       { src: `${PH}/softball/03.webp`, alt: 'Ian swinging away at the batting cages' },
+      { src: `${PH}/softball/04.webp`, alt: 'The softball team around a table at Shannon Pot' },
     ],
     photoSlots: 0,
     object: {
@@ -321,6 +323,7 @@ export const CHAPTERS: Chapter[] = [
       { src: `${PH}/coby/01.webp`, alt: 'Coby in a corn maze face cutout' },
       { src: `${PH}/coby/02.webp`, alt: 'Coby on a bench by the river' },
       { src: `${PH}/coby/03.webp`, alt: 'Coby wrapped in a towel after a bath' },
+      { src: `${PH}/coby/04.webp`, alt: 'Ian walking Coby down a Brooklyn sidewalk' },
     ],
     photoSlots: 0,
     object: {
@@ -341,13 +344,15 @@ export const CHAPTERS: Chapter[] = [
       { src: `${PH}/odds-ends/03.webp`, alt: 'Cindy grinning with a coffee on a quick stop in Banff', caption: 'A quick stop in Banff for Cindy' },
       { src: `${PH}/odds-ends/01.webp`, alt: 'Friends stretching hand-pulled noodles together at home', caption: 'Hand-pulled noodle night' },
       { src: `${PH}/odds-ends/04.webp`, alt: 'Friends crowded together at a party under big black balloons, shot on film', caption: 'Flex reunion at Rebecca’s bday party' },
-      { src: `${PH}/odds-ends/05.webp`, alt: 'A Wicked Playbill held up in the Gershwin Theatre before the show', caption: 'Wicked on Broadway' },
+      { src: `${PH}/odds-ends/05.webp`, alt: 'A selfie in the Gershwin Theatre balcony with a Wicked Playbill', caption: 'Wicked on Broadway' },
       { src: `${PH}/odds-ends/06.webp`, alt: 'Three friends smiling on a bench on a string-lit street at night, sharing a bubble waffle', caption: 'Cindy with Maurene and Sarah in SF' },
       { src: `${PH}/odds-ends/07.webp`, alt: 'Five family members of three generations gathered on a covered porch', caption: 'The Qian side of Cindy’s family' },
       { src: `${PH}/odds-ends/08.webp`, alt: 'Ian in a yellow apron raising a cup of Chianti beside a plate of bruschetta', caption: 'Italian cooking class' },
       { src: `${PH}/odds-ends/09.webp`, alt: 'Throwing a shaka next to a street kiosk reading Congrats New York Knicks, 2026 NBA Champions', caption: 'Knicks in 5' },
       { src: `${PH}/odds-ends/10.webp`, alt: 'Friends clinking glasses over a home-cooked spread of mapo tofu, cucumbers, steamed fish and dumplings', caption: 'Chinese New Year' },
       { src: `${PH}/odds-ends/11.webp`, alt: 'Friends bundled in parkas taking a selfie in a snowy park', caption: 'Snow day' },
+      { src: `${PH}/odds-ends/12.webp`, alt: 'Ian at a grill on a rooftop deck with the Manhattan skyline behind', caption: 'Grilling on the roof' },
+      { src: `${PH}/odds-ends/13.webp`, alt: 'Three friends on a ferry deck with the Brooklyn Bridge behind them', caption: 'Matt and Emily visit NY' },
     ],
     photoSlots: 0,
     object: {
