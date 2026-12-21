@@ -91,11 +91,10 @@
   max-width: 42ch;
   font-size: 18px;
   line-height: 1.45;
-}
-
-/* The lights sentence gets its own line */
-.introLine {
-  display: block;
+  /* Takes up two lines' room whatever it says, so the bed (and everything
+     placed on it, lights included) stays put; longer text just runs on */
+  height: calc(2 * 1.45em);
+  overflow: visible;
 }
 
 /* ---------- The bed ----------
