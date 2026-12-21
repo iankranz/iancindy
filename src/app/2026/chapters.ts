@@ -69,7 +69,7 @@ export const CHAPTERS: Chapter[] = [
       aspect: 248 / 380,
       alt: 'A lift ticket on a wire wicket',
       narrow: { x: 82.2, y: -102.4, w: 20, r: 14 },
-      wide: { x: 13.7, y: 19.2, w: 9.5, r: 4 },
+      wide: { x: 13.7, y: 19.2, w: 9.5, r: 24 },
     },
   },
   {
@@ -239,7 +239,7 @@ export const CHAPTERS: Chapter[] = [
       aspect: 387 / 500,
       alt: 'A softball bat and two gloves',
       narrow: { x: -49.6, y: -28.3, w: 44, r: -19 },
-      wide: { x: 16.8, y: 19, w: 21, r: -6 },
+      wide: { x: 27.9, y: 8.5, w: 21, r: -31 },
     },
   },
   {
@@ -262,7 +262,7 @@ export const CHAPTERS: Chapter[] = [
       aspect: 335 / 392,
       alt: 'A Juan Soto trading card bobblehead',
       narrow: { x: 11.1, y: -94.1, w: 31, r: -24 },
-      wide: { x: 47.6, y: 15.2, w: 13, r: 6 },
+      wide: { x: 47.3, y: 11, w: 14, r: -9 },
     },
   },
   {
@@ -284,7 +284,7 @@ export const CHAPTERS: Chapter[] = [
       src: `${OBJ}/japan-book.webp`,
       aspect: 355 / 408,
       alt: 'Moon Japan guidebook',
-      narrow: { x: -25.1, y: -7.6, w: 34, r: -12 },
+      narrow: { x: -15.6, y: -14.3, w: 34, r: -12 },
       wide: { x: 90.4, y: 8.6, w: 14, r: 10 },
     },
   },
@@ -355,7 +355,7 @@ export const CHAPTERS: Chapter[] = [
       aspect: 620 / 540,
       alt: 'A loose pile of snapshots',
       narrow: { x: 102.2, y: -2.5, w: 42, r: 4 },
-      wide: { x: 40.8, y: 32.2, w: 23, r: 4 },
+      wide: { x: 42.3, y: 36.6, w: 23, r: 4 },
     },
   },
 ]
