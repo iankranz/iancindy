@@ -21,7 +21,7 @@ import {
 import { openFrontDoor } from './FrontDoor'
 import Lightbox from './Lightbox'
 import Slideshow, { type Slide } from './Slideshow'
-import StringLights, { LIGHTS_DRAFT_KEY, LIGHTS_RESET_EVENT, lightsText } from './StringLights'
+import StringLights, { LIGHTS_DRAFT_KEY, LIGHTS_RESET_EVENT, lightsText, saveDraft } from './StringLights'
 import { useBedDrag, type Move } from './useBedDrag'
 import { forceLayout, NARROW_QUERY, useForcedLayout, type Layout } from './useLayout'
 import { useBedPan } from './useBedPan'
@@ -203,6 +203,7 @@ export default function DuvetRecap({ heading }: { heading: ReactNode }) {
           selected={drag.selected}
           adjust={drag.adjust}
           reset={drag.reset}
+          replace={drag.replace}
         />
       )}
       <div className={styles.tidy}>
@@ -366,20 +367,73 @@ function layoutText(layout: Layout, moves: Record<string, Move>) {
   return `${layout} layout\n${lines.join('\n')}`
 }
 
+/**
+ * Reads text in the shape "Copy layout" gives (spot lines, and optionally a
+ * "lights" line) back into editor moves for one layout.
+ */
+function parseLayout(text: string, fallback: Layout) {
+  const named = text.match(/\b(narrow|wide) layout\b/)?.[1] ?? text.match(/lights (narrow|wide):/)?.[1]
+  const layout = (named as Layout | undefined) ?? fallback
+  const moves: Record<string, Move> = {}
+  const num = '(-?[\\d.]+)'
+  const line = new RegExp(`([\\w-]+):\\s*\\{\\s*x:\\s*${num},\\s*y:\\s*${num},\\s*w:\\s*${num},\\s*r:\\s*${num}`, 'g')
+  for (const m of text.matchAll(line)) {
+    const spot = ALL_SPOTS.find((s) => s.id === m[1])?.o[layout]
+    if (!spot) continue
+    const [x, y, w, r] = m.slice(2).map(Number)
+    moves[m[1]] = { dx: x - spot.x, dy: y - spot.y, dw: w - spot.w, dr: r - spot.r, z: 0 }
+  }
+  let lights: [number, number][] | null = null
+  const l = text.match(/lights (?:narrow|wide):\s*(\[[\s\S]*\]\])/)
+  if (l) {
+    try {
+      const pts = JSON.parse(l[1])
+      if (Array.isArray(pts) && pts.every((p) => Array.isArray(p) && p.length === 2)) lights = pts
+    } catch {
+      // Leave the lights alone
+    }
+  }
+  return { layout, moves, lights }
+}
+
 function LayoutEditor({
   layout,
   moves,
   selected,
   adjust,
   reset,
+  replace,
 }: {
   layout: Layout
   moves: Record<string, Move>
   selected: string | null
   adjust: (id: string, change: { dr?: number; dw?: number }) => void
   reset: () => void
+  replace: (layout: Layout, moves: Record<string, Move>) => void
 }) {
   const [copied, setCopied] = useState<string | null>(null)
+  const [open, setOpen] = useState(true)
+  const [pasting, setPasting] = useState(false)
+  const [pasted, setPasted] = useState('')
+  const [pasteNote, setPasteNote] = useState<string | null>(null)
+
+  const applyPaste = () => {
+    const { layout: target, moves: next, lights } = parseLayout(pasted, layout)
+    const count = Object.keys(next).length
+    if (!count && !lights) {
+      setPasteNote('Couldn’t find any layout lines in that.')
+      return
+    }
+    replace(target, next)
+    if (lights) {
+      saveDraft(target, lights)
+      window.dispatchEvent(new Event(LIGHTS_RESET_EVENT))
+    }
+    if (target !== layout) forceLayout(target)
+    setPasteNote(`Showing the pasted ${target === 'narrow' ? 'phone' : 'big screen'} layout.`)
+    setPasting(false)
+    setPasted('')
+  }
   const name = ALL_SPOTS.find((s) => s.id === selected)?.id
   const nudge = (change: { dr?: number; dw?: number }) => selected && adjust(selected, change)
 
@@ -394,8 +448,17 @@ function LayoutEditor({
   }
 
   return (
-    <div className={styles.editor} role="region" aria-label="Layout editor" data-no-pan>
+    <div className={styles.editor} role="region" aria-label="Layout editor" data-no-pan data-collapsed={!open || undefined}>
       <div className={styles.editorHead}>
+        <button
+          type="button"
+          className={styles.editorToggle}
+          aria-expanded={open}
+          onClick={() => setOpen((o) => !o)}
+          aria-label={open ? 'Collapse the layout editor' : 'Open the layout editor'}
+        >
+          {open ? '▾' : '▸'}
+        </button>
         <strong>Layout editor</strong>
         <span className={styles.editorModes} role="group" aria-label="Which layout">
           <button type="button" aria-pressed={layout === 'narrow'} onClick={() => forceLayout('narrow')}>
@@ -405,8 +468,10 @@ function LayoutEditor({
             Big screen
           </button>
         </span>
-        <span>{name ? `Selected: ${name}` : 'Tap or drag something'}</span>
+        {open && <span>{name ? `Selected: ${name}` : 'Tap or drag something'}</span>}
       </div>
+      {open && (
+        <>
       <p className={styles.editorHint}>
         Lights: drag the blue dots to bend the wire. Double-click a dot to add one after it; tap × to remove.
       </p>
@@ -437,16 +502,36 @@ function LayoutEditor({
         >
           Reset
         </button>
+        <button type="button" onClick={() => setPasting((p) => !p)} aria-expanded={pasting}>
+          Paste layout
+        </button>
         <button type="button" className={styles.editorPrimary} onClick={copy}>
           Copy layout
         </button>
       </div>
+      {pasting && (
+        <div className={styles.editorPaste}>
+          <textarea
+            className={styles.editorOut}
+            value={pasted}
+            onChange={(e) => setPasted(e.target.value)}
+            placeholder="Paste a copied layout here (spots and/or the lights line)"
+            autoFocus
+          />
+          <button type="button" className={styles.editorPrimary} onClick={applyPaste} disabled={!pasted.trim()}>
+            Show it
+          </button>
+        </div>
+      )}
+      {pasteNote && !pasting && <p>{pasteNote}</p>}
       {copied &&
         (copied.includes('\n') ? (
           <textarea className={styles.editorOut} readOnly value={copied} onFocus={(e) => e.target.select()} />
         ) : (
           <p>{copied}</p>
         ))}
+        </>
+      )}
     </div>
   )
 }

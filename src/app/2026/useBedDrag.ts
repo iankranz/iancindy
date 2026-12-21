@@ -224,5 +224,20 @@ export function useBedDrag(bedRef: React.RefObject<HTMLElement | null>, editing 
     })
   }
 
-  return { handlers, moveStyle, hasMoves, reset, layout, moves: moves[layout], selected, adjust }
+  /** Editor only: swap in a whole pasted layout (moves relative to the defaults). */
+  const replace = (target: Layout, next: Record<string, Move>) => {
+    if (target === layout) {
+      bedRef.current?.querySelectorAll<HTMLElement>('[data-drag]').forEach((el) => {
+        el.style.removeProperty('--dx')
+        el.style.removeProperty('--dy')
+      })
+    }
+    setMoves((prev) => {
+      const all = { ...prev, [target]: next }
+      save(all)
+      return all
+    })
+  }
+
+  return { handlers, moveStyle, hasMoves, reset, replace, layout, moves: moves[layout], selected, adjust }
 }

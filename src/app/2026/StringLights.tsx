@@ -155,7 +155,7 @@ export function lightsDraft(layout: Layout): Pt[] | null {
   }
 }
 
-function saveDraft(layout: Layout, points: Pt[] | null) {
+export function saveDraft(layout: Layout, points: Pt[] | null) {
   try {
     const all = JSON.parse(localStorage.getItem(LIGHTS_DRAFT_KEY) ?? '{}')
     if (points) all[layout] = points
