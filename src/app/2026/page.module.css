@@ -1096,6 +1096,8 @@ button.item:focus-visible {
 }
 
 .wire path {
+  /* Lying on the duvet: a soft contact shadow, lit from above */
+  filter: drop-shadow(0 1.5px 1px rgba(0, 0, 0, 0.28));
   fill: none;
   stroke: #1f3a24;
   stroke-width: 2.5px;
@@ -1122,6 +1124,8 @@ button.item:focus-visible {
   touch-action: manipulation;
   transform: rotate(var(--tilt));
   transform-origin: 50% 0;
+  /* Rotates with the bulb, so it stays even all round */
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.3));
   -webkit-tap-highlight-color: transparent;
 }
 

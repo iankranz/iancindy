@@ -52,8 +52,9 @@ const ROUTES: Record<Layout, { aspect: number; points: Pt[] }> = {
 /**
  * A smooth curve through the points, worked out at the canvas's real
  * proportions so it doesn't kink when stretched. Centripetal Catmull-Rom
- * (no loops or overshoots between points), plus a little droop in the
- * middle of every span, like a real strand hanging between hooks.
+ * (no loops or overshoots between points). We look straight down on a
+ * bed, so there's no gravity sag: the wire just lies slack, with a few
+ * lazy kinks in it.
  */
 function sample(points: Pt[], aspect: number, steps = 24): Pt[] {
   const P = points.map(([x, y]) => [x, y * aspect] as Pt)
@@ -72,7 +73,6 @@ function sample(points: Pt[], aspect: number, steps = 24): Pt[] {
       const u = (t - ta) / (tb - ta)
       return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]
     }
-    const span = Math.hypot(p2[0] - p1[0], p2[1] - p1[1])
     for (let k = 0; k < steps; k++) {
       const t = t1 + ((t2 - t1) * k) / steps
       const a1 = lerp(p0, p1, 0, t1, t)
@@ -81,14 +81,36 @@ function sample(points: Pt[], aspect: number, steps = 24): Pt[] {
       const b1 = lerp(a1, a2, 0, t2, t)
       const b2 = lerp(a2, a3, t1, t3, t)
       const c = lerp(b1, b2, t1, t2, t)
-      // Gravity: the wire sags a bit between points, most in the middle
-      const sag = Math.sin((Math.PI * k) / steps) * span * 0.1
-      out.push([c[0], (c[1] + sag) / aspect])
+      out.push(c)
     }
   }
-  out.push(points[points.length - 1])
-  return out
+  const last = points[points.length - 1]
+  out.push([last[0], last[1] * aspect])
+  return slack(out).map(([x, y]) => [x, y / aspect] as Pt)
 }
+
+/**
+ * A loose cord on fabric never lies perfectly smooth. Nudge it sideways
+ * by a few units along its length, with two out-of-step waves so the
+ * kinks don't repeat. Always the same, so server and browser agree.
+ */
+function slack(line: Pt[]): Pt[] {
+  let s = 0
+  return line.map((p, i) => {
+    const a = line[Math.max(0, i - 1)]
+    const b = line[Math.min(line.length - 1, i + 1)]
+    if (i) s += Math.hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1])
+    const dx = b[0] - a[0]
+    const dy = b[1] - a[1]
+    const n = Math.hypot(dx, dy) || 1
+    const off = 3.5 * Math.sin(s / 37) + 2 * Math.sin(s / 14.5 + 1.3) + Math.sin(s / 6.1 + 4)
+    return [p[0] - (dy / n) * off, p[1] + (dx / n) * off]
+  })
+}
+
+// Which side of the wire each bulb flops to, and how far off square it lies
+const FLOP = [1, 0, 0, 1, 0, 1, 1, 0, 1, 0, 0, 0, 1, 1, 0, 1, 0]
+const JITTER = [12, -18, 5, -25, 20, -8, 28, -14, 0, 16, -22, 9, -4, 24, -12]
 
 /** The wire's path, and bulbs spaced evenly along it (by on-screen length). */
 function build(layout: Layout, points: Pt[] = ROUTES[layout].points) {
@@ -107,17 +129,17 @@ function build(layout: Layout, points: Pt[] = ROUTES[layout].points) {
     while (i < len.length - 1 && len[i] < at) i++
     const [a, c] = [line[i - 1], line[i]]
     const t = (at - len[i - 1]) / (len[i] - len[i - 1] || 1)
-    // Bulbs hang down, leaning a little with the wire
-    let angle = (Math.atan2((c[1] - a[1]) * aspect, c[0] - a[0]) * 180) / Math.PI
-    if (angle > 90) angle -= 180
-    if (angle < -90) angle += 180
+    // Lying flat, each bulb sticks out sideways from the wire, flopped to
+    // one side or the other and never quite square
+    const angle = (Math.atan2((c[1] - a[1]) * aspect, c[0] - a[0]) * 180) / Math.PI
+    const side = FLOP[b % FLOP.length]
+    const jitter = JITTER[b % JITTER.length]
     // Rounded so the server and the browser print the same numbers
     const r = (n: number) => Math.round(n * 100) / 100
     return {
       x: r(a[0] + (c[0] - a[0]) * t),
       y: r(a[1] + (c[1] - a[1]) * t),
-      // Bulbs mostly hang straight down, swinging a little with the wire
-      tilt: r(Math.max(-20, Math.min(20, angle * 0.5))),
+      tilt: r(angle + (side ? 0 : 180) + jitter),
       color: BULB_COLORS[b % BULB_COLORS.length],
     }
   })
