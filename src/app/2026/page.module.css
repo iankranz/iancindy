@@ -468,6 +468,85 @@ button.item:focus-visible {
   transform: rotate(-1.5deg);
 }
 
+/* ---------- Emoji reactions ---------- */
+
+.reacts {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.react {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 48px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1.5px solid #e2ddd3;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 120ms ease, background 120ms ease, border-color 120ms ease;
+}
+
+.react:active {
+  transform: scale(0.92);
+}
+
+.react[aria-pressed='true'] {
+  background: #fff1f0;
+  border-color: var(--red);
+  color: var(--red);
+}
+
+.react:focus-visible {
+  outline: 3px solid #1d4fd8;
+  outline-offset: 2px;
+}
+
+.reactEmoji {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.reactCount {
+  font-variant-numeric: tabular-nums;
+}
+
+/* A copy of the emoji floats up when you add yours */
+.reactPop {
+  position: absolute;
+  top: 0;
+  font-size: 26px;
+  pointer-events: none;
+  animation: reactPop 1s ease-out forwards;
+}
+
+@keyframes reactPop {
+  from {
+    transform: translate(-50%, 0) scale(0.6);
+    opacity: 1;
+  }
+  to {
+    transform: translate(-50%, -70px) scale(1.4) rotate(-12deg);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reactPop {
+    display: none;
+  }
+}
+
 /* ---------- Chapter slideshow ---------- */
 
 .slideshow {
