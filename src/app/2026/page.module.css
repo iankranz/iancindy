@@ -468,6 +468,273 @@ button.item:focus-visible {
   transform: rotate(-1.5deg);
 }
 
+/* ---------- Emoji reactions ---------- */
+
+.reacts {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.react {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 48px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1.5px solid #e2ddd3;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 120ms ease, background 120ms ease, border-color 120ms ease;
+}
+
+.react:active {
+  transform: scale(0.92);
+}
+
+.react[aria-pressed='true'] {
+  background: #fff1f0;
+  border-color: var(--red);
+  color: var(--red);
+}
+
+.react:focus-visible {
+  outline: 3px solid #1d4fd8;
+  outline-offset: 2px;
+}
+
+.reactEmoji {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.reactCount {
+  font-variant-numeric: tabular-nums;
+}
+
+.reactPlus {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  color: #777;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.react[aria-expanded='true'] {
+  border-color: var(--ink);
+}
+
+.picker {
+  flex-basis: 100%;
+  padding: 10px;
+  border: 1.5px solid #e2ddd3;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+}
+
+.pickerGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+  gap: 2px;
+}
+
+.pickerGrid button {
+  height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.pickerGrid button:hover,
+.pickerGrid button:focus-visible {
+  background: #f4f1ea;
+  outline: none;
+}
+
+.pickerType {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.pickerType input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1.5px solid #e2ddd3;
+  border-radius: 10px;
+  /* 16px stops iOS zooming in on focus */
+  font: inherit;
+  font-size: 16px;
+}
+
+.pickerType button {
+  flex: none;
+  min-width: 56px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--red);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.pickerType button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.reactNote {
+  flex-basis: 100%;
+  margin: 0;
+  color: #777;
+  font-size: 14px;
+}
+
+/* A copy of the emoji floats up when you add yours */
+.reactPop {
+  position: absolute;
+  top: 0;
+  font-size: 26px;
+  pointer-events: none;
+  animation: reactPop 1s ease-out forwards;
+}
+
+@keyframes reactPop {
+  from {
+    transform: translate(-50%, 0) scale(0.6);
+    opacity: 1;
+  }
+  to {
+    transform: translate(-50%, -70px) scale(1.4) rotate(-12deg);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reactPop {
+    display: none;
+  }
+}
+
+/* ---------- Comments ---------- */
+
+.comments {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid #eee8dc;
+}
+
+.commentList {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.comment p {
+  margin: 2px 0 0;
+  font-size: 16px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.commentHead {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.commentHead span {
+  color: #888;
+  font-size: 13px;
+}
+
+.commentDelete {
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #888;
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.commentForm {
+  display: grid;
+  gap: 8px;
+}
+
+.commentForm textarea,
+.commentForm input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1.5px solid #e2ddd3;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  /* 16px stops iOS zooming in on focus */
+  font: inherit;
+  font-size: 16px;
+  resize: vertical;
+}
+
+.commentForm textarea:focus,
+.commentForm input:focus {
+  outline: none;
+  border-color: var(--ink);
+}
+
+.commentRow {
+  display: flex;
+  gap: 8px;
+}
+
+.commentRow button {
+  flex: none;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--red);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.commentRow button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.commentError {
+  margin: 0;
+  color: var(--red);
+  font-size: 14px;
+}
+
 /* ---------- Chapter slideshow ---------- */
 
 .slideshow {
