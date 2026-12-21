@@ -341,6 +341,13 @@ export const CHAPTERS: Chapter[] = [
       { src: `${PH}/odds-ends/03.webp`, alt: 'Cindy grinning with a coffee on a quick stop in Banff', caption: 'A quick stop in Banff' },
       { src: `${PH}/odds-ends/01.webp`, alt: 'Friends stretching hand-pulled noodles together at home', caption: 'Hand-pulled noodle night' },
       { src: `${PH}/odds-ends/04.webp`, alt: 'Friends crowded together at a party under big black balloons, shot on film', caption: 'Party under the black balloons' },
+      { src: `${PH}/odds-ends/05.webp`, alt: 'A Wicked Playbill held up in the Gershwin Theatre before the show', caption: 'Wicked on Broadway' },
+      { src: `${PH}/odds-ends/06.webp`, alt: 'Three friends smiling on a bench on a string-lit street at night, sharing a bubble waffle', caption: 'Cindy with Maurene and Sarah in SF' },
+      { src: `${PH}/odds-ends/07.webp`, alt: 'Five family members of three generations gathered on a covered porch', caption: 'The Qian side of Cindy’s family' },
+      { src: `${PH}/odds-ends/08.webp`, alt: 'Ian in a yellow apron raising a cup of Chianti beside a plate of bruschetta', caption: 'Italian cooking class' },
+      { src: `${PH}/odds-ends/09.webp`, alt: 'Throwing a shaka next to a street kiosk reading Congrats New York Knicks, 2026 NBA Champions', caption: 'Knicks in 5' },
+      { src: `${PH}/odds-ends/10.webp`, alt: 'Friends clinking glasses over a home-cooked spread of mapo tofu, cucumbers, steamed fish and dumplings', caption: 'Chinese New Year' },
+      { src: `${PH}/odds-ends/11.webp`, alt: 'Friends bundled in parkas taking a selfie in a snowy park', caption: 'Snow day' },
     ],
     photoSlots: 0,
     object: {
