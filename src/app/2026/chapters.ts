@@ -170,6 +170,7 @@ export const CHAPTERS: Chapter[] = [
     photos: [
       { src: `${PH}/field-day/01.webp`, alt: 'Field day under the Queensboro Bridge' },
       { src: `${PH}/field-day/02.webp`, alt: 'Friends gathered for field day by the ball fields' },
+      { src: `${PH}/field-day/03.webp`, alt: 'Friends gathered around a KanJam can at field day' },
     ],
     photoSlots: 0,
     object: {
