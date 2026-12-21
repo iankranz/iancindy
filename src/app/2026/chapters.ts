@@ -22,9 +22,7 @@ export type BedObject = {
   /** Natural width / height, so the bed can reserve space before it loads. */
   aspect: number
   alt: string
-  /** Phones (bed narrower than 700px) */
-  narrow: Spot
-  /** Tablets and desktops */
+  /** Where it starts on the bed. (One layout for every screen: it's a canvas you pan and zoom.) */
   wide: Spot
 }
 
@@ -67,7 +65,6 @@ export const CHAPTERS: Chapter[] = [
       src: `${OBJ}/lift-ticket.webp`,
       aspect: 248 / 380,
       alt: 'A lift ticket on a wire wicket',
-      narrow: { x: 68, y: 212, w: 18, r: 4 },
       wide: { x: 34, y: 42, w: 7.5, r: 4 },
     },
   },
@@ -90,7 +87,6 @@ export const CHAPTERS: Chapter[] = [
       src: `${OBJ}/iceland-book.webp`,
       aspect: 283 / 380,
       alt: 'Rick Steves Iceland guidebook',
-      narrow: { x: 4, y: 4, w: 26, r: -8 },
       wide: { x: 3, y: 4, w: 12, r: -8 },
     },
   },
@@ -101,7 +97,6 @@ export const CHAPTERS: Chapter[] = [
     when: null,
     caption: null,
     photos: [
-      { src: `${PH}/engagement/01.webp`, alt: 'Cindy points at the beach where Ian proposed, with their two shadows behind her' },
       { src: `${PH}/engagement/02.webp`, alt: 'Cindy shows off the ring in Iceland' },
       { src: `${PH}/engagement/03.webp`, alt: 'A champagne toast at home' },
       { src: `${PH}/engagement/04.webp`, alt: 'The ring in its box' },
@@ -113,8 +108,7 @@ export const CHAPTERS: Chapter[] = [
       src: `${OBJ}/ring-box.webp`,
       aspect: 273 / 380,
       alt: 'The engagement ring in its open linen box',
-      narrow: { x: 40, y: 8, w: 13, r: 6 },
-      wide: { x: 17, y: 8, w: 5.8, r: 6 },
+      wide: { x: 15.5, y: 7, w: 8, r: 6 },
     },
   },
   {
@@ -135,7 +129,6 @@ export const CHAPTERS: Chapter[] = [
       src: `${OBJ}/kilimanjaro.webp`,
       aspect: 435 / 339,
       alt: 'Kilimanjaro summit medal next to Cindy’s yellow Altezza camp mug',
-      narrow: { x: 58, y: 2, w: 34, r: -6 },
       wide: { x: 25, y: 3, w: 15.6, r: -6 },
     },
   },
@@ -157,7 +150,6 @@ export const CHAPTERS: Chapter[] = [
       src: `${OBJ}/champagne.webp`,
       aspect: 492 / 275,
       alt: 'A bottle of Veuve Clicquot',
-      narrow: { x: 4, y: 48, w: 39, r: -6 },
       wide: { x: 43, y: 8, w: 17.6, r: -6 },
     },
   },
@@ -177,7 +169,6 @@ export const CHAPTERS: Chapter[] = [
       src: `${OBJ}/field-day.webp`,
       aspect: 570 / 526,
       alt: 'An orange Ultra-Star frisbee and a Clincher softball',
-      narrow: { x: 52, y: 40, w: 44, r: 6 },
       wide: { x: 63, y: 3, w: 20.4, r: 6 },
     },
   },
@@ -196,7 +187,6 @@ export const CHAPTERS: Chapter[] = [
       src: `${OBJ}/drumsticks.webp`,
       aspect: 656 / 168,
       alt: 'A pair of hickory drumsticks',
-      narrow: { x: 4, y: 80, w: 52, r: -12 },
       wide: { x: 60, y: 30, w: 23.5, r: -14 },
     },
   },
@@ -217,7 +207,6 @@ export const CHAPTERS: Chapter[] = [
       src: `${OBJ}/sword.webp`,
       aspect: 1000 / 461,
       alt: 'A wooden toy sword from the Renaissance fair',
-      narrow: { x: 4, y: 236, w: 46, r: -4 },
       wide: { x: 6, y: 64, w: 22, r: -4 },
     },
   },
@@ -230,6 +219,7 @@ export const CHAPTERS: Chapter[] = [
     photos: [
       { src: `${PH}/softball/01.webp`, alt: 'The Volo softball team, with Coby' },
       { src: `${PH}/softball/02.webp`, alt: 'The team after a night game' },
+      { src: `${PH}/softball/03.webp`, alt: 'Ian swinging away at the batting cages' },
     ],
     photoSlots: 0,
     tidbits: ['Batting practice before weddings'],
@@ -237,7 +227,6 @@ export const CHAPTERS: Chapter[] = [
       src: `${OBJ}/bat-gloves.webp`,
       aspect: 387 / 500,
       alt: 'A softball bat and two gloves',
-      narrow: { x: 4, y: 96, w: 62, r: -4 },
       wide: { x: 2, y: 17, w: 30, r: -6 },
     },
   },
@@ -261,7 +250,6 @@ export const CHAPTERS: Chapter[] = [
       src: `${OBJ}/soto-bobblehead.webp`,
       aspect: 335 / 392,
       alt: 'A Juan Soto bobblehead, still in its box',
-      narrow: { x: 68, y: 100, w: 28, r: 6 },
       wide: { x: 86, y: 3, w: 13, r: 6 },
     },
   },
@@ -283,7 +271,6 @@ export const CHAPTERS: Chapter[] = [
       src: `${OBJ}/japan-book.webp`,
       aspect: 355 / 408,
       alt: 'Moon Japan guidebook',
-      narrow: { x: 64, y: 142, w: 30, r: 8 },
       wide: { x: 84, y: 32, w: 14, r: 10 },
     },
   },
@@ -298,15 +285,14 @@ export const CHAPTERS: Chapter[] = [
       { src: `${PH}/florida/02.webp`, alt: 'Shells from the beach laid out on a towel' },
       { src: `${PH}/florida/03.webp`, alt: 'Cindy hugs Ian from behind on a beach chair, shot on black-and-white film' },
       { src: `${PH}/florida/04.webp`, alt: 'Family on a pontoon boat, shot on film' },
-      { src: `${PH}/florida/05.webp`, alt: 'Celebrating a 60th birthday with gold 60 balloons' },
       { src: `${PH}/florida/06.webp`, alt: 'Steve throws his arms up under gold Happy Birthday balloons, shot on film' },
+      { src: `${PH}/florida/05.webp`, alt: 'Celebrating a 60th birthday with gold 60 balloons' },
     ],
     photoSlots: 0,
     object: {
       src: `${OBJ}/shell.webp`,
       aspect: 380 / 243,
       alt: 'A conch shell from the beach',
-      narrow: { x: 66, y: 186, w: 20, r: -16 },
       wide: { x: 34, y: 30, w: 9.4, r: -18 },
     },
   },
@@ -326,7 +312,6 @@ export const CHAPTERS: Chapter[] = [
       src: `${OBJ}/coby.webp`,
       aspect: 807 / 573,
       alt: 'Coby, asleep',
-      narrow: { x: 6, y: 182, w: 60, r: -4 },
       wide: { x: 42, y: 36, w: 29, r: -6 },
     },
   },
@@ -339,7 +324,6 @@ export const CHAPTERS: Chapter[] = [
     photos: [
       { src: `${PH}/odds-ends/03.webp`, alt: 'Cindy grinning with a coffee on a quick stop in Banff' },
       { src: `${PH}/odds-ends/01.webp`, alt: 'Friends stretching hand-pulled noodles together at home' },
-      { src: `${PH}/odds-ends/02.webp`, alt: 'Ian swinging away at the batting cages' },
       { src: `${PH}/odds-ends/04.webp`, alt: 'Friends crowded together at a party under big black balloons, shot on film' },
     ],
     photoSlots: 0,
@@ -347,7 +331,6 @@ export const CHAPTERS: Chapter[] = [
       src: `${OBJ}/odds-ends.webp`,
       aspect: 620 / 540,
       alt: 'A loose pile of snapshots',
-      narrow: { x: 30, y: 372, w: 42, r: 4 },
       wide: { x: 89, y: 50, w: 10, r: 4 },
     },
   },
@@ -372,7 +355,6 @@ export const LINKS: BedLink[] = [
     src: `${OBJ}/card-2023.webp`,
     aspect: 760 / 557,
     alt: 'Our 2023 holiday card. Opens the 2023 site',
-    narrow: { x: 4, y: 268, w: 44, r: -4 },
     wide: { x: 29, y: 66, w: 18, r: -4 },
   },
   {
@@ -382,7 +364,6 @@ export const LINKS: BedLink[] = [
     src: `${OBJ}/card-2024.webp`,
     aspect: 547 / 760,
     alt: 'Our 2024 holiday card. Opens the 2024 site',
-    narrow: { x: 58, y: 264, w: 30, r: 5 },
     wide: { x: 50.5, y: 62, w: 12.5, r: 5 },
   },
   {
@@ -392,7 +373,6 @@ export const LINKS: BedLink[] = [
     src: `${OBJ}/card-2025.webp`,
     aspect: 559 / 760,
     alt: 'Our 2025 holiday card. Opens the 2025 site',
-    narrow: { x: 8, y: 318, w: 30, r: -3 },
     wide: { x: 66, y: 64, w: 12.5, r: -3 },
   },
   {
@@ -402,10 +382,9 @@ export const LINKS: BedLink[] = [
     src: `${OBJ}/polaroid-2026.webp`,
     aspect: 467 / 560,
     alt: 'A polaroid of this year’s card photo. Shows the welcome again',
-    narrow: { x: 54, y: 320, w: 28, r: 6 },
     wide: { x: 81, y: 65, w: 11, r: 6 },
   },
 ]
 
-/** Bed height in % of its width, per layout. */
-export const BED_HEIGHT = { narrow: 430, wide: 99 }
+/** Bed height in % of its width. */
+export const BED_HEIGHT = 99

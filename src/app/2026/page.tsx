@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { Anybody, Inter, Shantell_Sans } from 'next/font/google'
 import DuvetRecap from './DuvetRecap'
+import StringLights from './StringLights'
 import FrontDoor from './FrontDoor'
 import styles from './page.module.css'
 
@@ -47,17 +48,20 @@ export default function Holiday2026() {
     <main className={`${styles.page} ${anybody.variable} ${inter.variable} ${shantell.variable}`}>
       <FrontDoor />
 
-      <header className={styles.header}>
-        <h1 className={styles.year} aria-label="Happy holidays">
-          <StretchedWord word="HAPPY" className={styles.yearWord} />
-          <StretchedWord word="HOLIDAYS" className={styles.yearWord} />
-        </h1>
-        <p className={styles.intro}>
-          Tap to open. Drag to move.
-        </p>
-      </header>
-
-      <DuvetRecap />
+      <DuvetRecap
+        heading={
+          <header className={styles.header}>
+            <StringLights />
+            <h1 className={styles.year} aria-label="Happy holidays">
+              <StretchedWord word="HAPPY" className={styles.yearWord} />
+              <StretchedWord word="HOLIDAYS" className={styles.yearWord} />
+            </h1>
+            <p className={styles.intro}>
+              Tap to open. Drag to move.
+            </p>
+          </header>
+        }
+      />
 
       <footer className={styles.footer}>
         <p className={styles.love}>Love, Ian &amp; Cindy</p>

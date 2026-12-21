@@ -1,33 +1,34 @@
 'use client'
 
-import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+  type ReactNode,
+} from 'react'
 import {
   BED_HEIGHT,
   CHAPTERS,
   DECOR,
   LINKS,
+  type BedLink,
   type BedObject,
   type Chapter,
 } from './chapters'
 import { openFrontDoor } from './FrontDoor'
 import Lightbox from './Lightbox'
 import Slideshow, { type Slide } from './Slideshow'
-import { useBedDrag, type Layout, type Move } from './useBedDrag'
+import { useBedDrag, type Move } from './useBedDrag'
 import { useBedPan } from './useBedPan'
 import styles from './page.module.css'
+import { useDialog } from './useDialog'
 
-/** CSS variables that place an item on the bed in both layouts. */
+/** CSS variables that place an item on the bed. */
 function spotVars(o: BedObject): CSSProperties {
-  return {
-    '--nx': o.narrow.x,
-    '--ny': o.narrow.y,
-    '--nw': o.narrow.w,
-    '--nr': `${o.narrow.r}deg`,
-    '--wx': o.wide.x,
-    '--wy': o.wide.y,
-    '--ww': o.wide.w,
-    '--wr': `${o.wide.r}deg`,
-  } as CSSProperties
+  return { '--x': o.wide.x, '--y': o.wide.y, '--w': o.wide.w, '--r': `${o.wide.r}deg` } as CSSProperties
 }
 
 function ObjectArt({ o }: { o: BedObject }) {
@@ -64,14 +65,27 @@ function useEditing() {
   )
 }
 
-export default function DuvetRecap() {
-  const [openId, setOpenId] = useState<string | null>(null)
-  const index = CHAPTERS.findIndex((c) => c.id === openId)
+const TIDY_MS = 700
+
+/** The canvas: the heading (passed in) and the bed, plus the fixed buttons and dialogs. */
+export default function DuvetRecap({ heading }: { heading: ReactNode }) {
+  const [open, setOpen] = useState<{ id: string; dir?: 'next' | 'prev' } | null>(null)
+  const [pastCard, setPastCard] = useState<BedLink | null>(null)
+  const [tidying, setTidying] = useState(false)
+  const index = CHAPTERS.findIndex((c) => c.id === open?.id)
   const chapter = index >= 0 ? CHAPTERS[index] : null
+  const canvasRef = useRef<HTMLDivElement>(null)
   const bedRef = useRef<HTMLDivElement>(null)
   const editing = useEditing()
   const drag = useBedDrag(bedRef, editing)
-  const pan = useBedPan(bedRef)
+  const pan = useBedPan(canvasRef)
+  const setOpenId = (id: string) => setOpen({ id })
+  const makeBed = () => {
+    setTidying(true)
+    drag.reset()
+    pan.recenter()
+    window.setTimeout(() => setTidying(false), TIDY_MS)
+  }
   const sel = (id: string) => (editing && drag.selected === id ? { 'data-selected': true } : {})
   // In the editor a tap only selects; nothing opens or navigates
   const guard = (e: React.MouseEvent) => {
@@ -80,80 +94,81 @@ export default function DuvetRecap() {
 
   return (
     <>
-      <div ref={bedRef} className={styles.bedWrap}>
-        <div
-          className={styles.bed}
-          style={{ '--bed-hn': BED_HEIGHT.narrow, '--bed-hw': BED_HEIGHT.wide } as CSSProperties}
-        >
-          <Lights />
-          {DECOR.map((d) => (
-            <div
-              key={d.id}
-              className={styles.item}
-              style={{ ...spotVars(d), ...drag.moveStyle(d.id) }}
-              data-drag
-              {...drag.handlers(d.id)}
-              {...sel(d.id)}
-              aria-hidden="true"
-            >
-              <ObjectArt o={d} />
-            </div>
-          ))}
-          {CHAPTERS.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              className={styles.item}
-              style={{ ...spotVars(c.object), ...drag.moveStyle(c.id) }}
-              data-drag
-              {...drag.handlers(c.id)}
-              {...sel(c.id)}
-              onClick={(e) => (editing ? guard(e) : setOpenId(c.id))}
-              aria-label={`${c.title}: ${c.object.alt}`}
-            >
-              <ObjectArt o={c.object} />
-              <span className={styles.label}>{c.label}</span>
-            </button>
-          ))}
-          {LINKS.map((l) =>
-            l.to === 'front-door' ? (
+      <div ref={canvasRef} className={styles.canvas}>
+        {heading}
+        <div ref={bedRef} className={styles.bedWrap}>
+          <div
+            className={styles.bed}
+            style={{ '--bed-h': BED_HEIGHT } as CSSProperties}
+            data-tidying={tidying || undefined}
+          >
+            {DECOR.map((d) => (
+              <div
+                key={d.id}
+                className={styles.item}
+                style={{ ...spotVars(d), ...drag.moveStyle(d.id) }}
+                data-drag
+                {...drag.handlers(d.id)}
+                {...sel(d.id)}
+                aria-hidden="true"
+              >
+                <ObjectArt o={d} />
+              </div>
+            ))}
+            {CHAPTERS.map((c) => (
               <button
-                key={l.id}
+                key={c.id}
                 type="button"
                 className={styles.item}
-                style={{ ...spotVars(l), ...drag.moveStyle(l.id) }}
+                style={{ ...spotVars(c.object), ...drag.moveStyle(c.id) }}
                 data-drag
-                {...drag.handlers(l.id)}
-                {...sel(l.id)}
-                onClick={(e) => (editing ? guard(e) : openFrontDoor())}
-                aria-label={l.alt}
+                {...drag.handlers(c.id)}
+                {...sel(c.id)}
+                onClick={(e) => (editing ? guard(e) : setOpenId(c.id))}
+                aria-label={`${c.title}: ${c.object.alt}`}
               >
-                <ObjectArt o={l} />
-                <span className={styles.label}>{l.label}</span>
+                <ObjectArt o={c.object} />
+                <span className={styles.label}>{c.label}</span>
               </button>
-            ) : (
-              <a
-                key={l.id}
-                className={styles.item}
-                style={{ ...spotVars(l), ...drag.moveStyle(l.id) }}
-                href={l.to}
-                aria-label={l.alt}
-                draggable={false}
-                data-drag
-                {...drag.handlers(l.id)}
-                {...sel(l.id)}
-                onClick={guard}
-              >
-                <ObjectArt o={l} />
-                <span className={styles.label}>{l.label}</span>
-              </a>
-            )
-          )}
+            ))}
+            {LINKS.map((l) =>
+              l.to === 'front-door' ? (
+                <button
+                  key={l.id}
+                  type="button"
+                  className={styles.item}
+                  style={{ ...spotVars(l), ...drag.moveStyle(l.id) }}
+                  data-drag
+                  {...drag.handlers(l.id)}
+                  {...sel(l.id)}
+                  onClick={(e) => (editing ? guard(e) : openFrontDoor())}
+                  aria-label={l.alt}
+                >
+                  <ObjectArt o={l} />
+                  <span className={styles.label}>{l.label}</span>
+                </button>
+              ) : (
+                <button
+                  key={l.id}
+                  type="button"
+                  className={styles.item}
+                  style={{ ...spotVars(l), ...drag.moveStyle(l.id) }}
+                  aria-label={l.alt}
+                  data-drag
+                  {...drag.handlers(l.id)}
+                  {...sel(l.id)}
+                  onClick={(e) => (editing ? guard(e) : setPastCard(l))}
+                >
+                  <ObjectArt o={l} />
+                  <span className={styles.label}>{l.label}</span>
+                </button>
+              )
+            )}
+          </div>
         </div>
       </div>
       {editing && (
         <LayoutEditor
-          layout={drag.layout}
           moves={drag.moves}
           selected={drag.selected}
           adjust={drag.adjust}
@@ -161,7 +176,7 @@ export default function DuvetRecap() {
         />
       )}
       <div className={styles.tidy}>
-        {pan.panned && (
+        {pan.moved && (
           <button type="button" className={styles.tidyButton} onClick={pan.recenter}>
             Recenter
           </button>
@@ -170,10 +185,7 @@ export default function DuvetRecap() {
           <button
             type="button"
             className={styles.tidyButton}
-            onClick={() => {
-              drag.reset()
-              pan.recenter()
-            }}
+            onClick={makeBed}
           >
             Make the bed
           </button>
@@ -181,48 +193,33 @@ export default function DuvetRecap() {
       </div>
       <ChapterSheet
         chapter={chapter}
-        onClose={() => setOpenId(null)}
+        dir={open?.dir}
+        onClose={useCallback(() => setOpen(null), [])}
         prev={index > 0 ? CHAPTERS[index - 1] : undefined}
         next={index < CHAPTERS.length - 1 ? CHAPTERS[index + 1] : undefined}
-        onGo={setOpenId}
+        onGo={(id, dir) => setOpen({ id, dir })}
       />
+      <PastCardSheet card={pastCard} onClose={useCallback(() => setPastCard(null), [])} />
     </>
-  )
-}
-
-/** A strand of fairy lights across the top of the duvet. */
-function Lights() {
-  const bulbs = [6, 17, 28, 39, 50, 61, 72, 83, 94]
-  const y = (x: number) => 5 + 2.2 * Math.sin((x / 100) * Math.PI * 3)
-  return (
-    <svg className={styles.lights} viewBox="0 0 100 10" aria-hidden="true">
-      <path
-        d={`M0 ${y(0)} ${Array.from({ length: 51 }, (_, i) => `L${i * 2} ${y(i * 2).toFixed(2)}`).join(' ')}`}
-        fill="none"
-        stroke="#2f4a2c"
-        strokeWidth="0.2"
-      />
-      {bulbs.map((x) => (
-        <circle key={x} cx={x} cy={y(x) + 0.6} r="0.6" fill="#fff3b0" stroke="#e8c95a" strokeWidth="0.15" />
-      ))}
-    </svg>
   )
 }
 
 function ChapterSheet({
   chapter,
+  dir,
   onClose,
   prev,
   next,
   onGo,
 }: {
   chapter: Chapter | null
+  dir?: 'next' | 'prev'
   onClose: () => void
   prev?: Chapter
   next?: Chapter
-  onGo: (id: string) => void
+  onGo: (id: string, dir: 'next' | 'prev') => void
 }) {
-  const ref = useRef<HTMLDialogElement>(null)
+  const { ref, requestClose, onCancel } = useDialog(chapter !== null, onClose)
   const bodyRef = useRef<HTMLDivElement>(null)
   // Which photo is open full size, remembered per chapter so it resets on switch
   const [viewing, setViewing] = useState<{ chapter: string; index: number } | null>(null)
@@ -235,10 +232,6 @@ function ChapterSheet({
   const viewIndex = chapter && viewing?.chapter === chapter.id ? viewing.index : null
 
   useEffect(() => {
-    const d = ref.current
-    if (!d) return
-    if (chapter && !d.open) d.showModal()
-    if (!chapter && d.open) d.close()
     bodyRef.current?.scrollTo({ top: 0 })
   }, [chapter])
 
@@ -248,17 +241,19 @@ function ChapterSheet({
         ref={ref}
         className={styles.sheet}
         onClose={onClose}
+        onCancel={onCancel}
         onClick={(e) => {
           // A click on the backdrop lands on the dialog element itself
-          if (e.target === e.currentTarget) onClose()
+          if (e.target === e.currentTarget) requestClose()
         }}
         aria-labelledby="chapter-title"
       >
         {chapter && (
-          <div className={styles.sheetInner}>
+          // Keyed so stepping chapters replays the slide-in
+          <div key={chapter.id} className={styles.sheetInner} data-dir={dir}>
             <div className={styles.sheetTop}>
               <span className={styles.grabber} aria-hidden="true" />
-              <button type="button" className={styles.close} onClick={onClose} aria-label="Close">
+              <button type="button" className={styles.close} onClick={requestClose} aria-label="Close">
                 <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
                   <path
                     d="M6 6l12 12M18 6L6 18"
@@ -295,7 +290,7 @@ function ChapterSheet({
             </div>
             <nav className={styles.sheetNav} aria-label="Chapters">
               {prev ? (
-                <button type="button" onClick={() => onGo(prev.id)} aria-label={`Previous: ${prev.title}`}>
+                <button type="button" onClick={() => onGo(prev.id, 'prev')} aria-label={`Previous: ${prev.title}`}>
                   <span aria-hidden="true">←</span>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={prev.object.src} alt="" draggable={false} />
@@ -304,7 +299,7 @@ function ChapterSheet({
                 <span />
               )}
               {next ? (
-                <button type="button" onClick={() => onGo(next.id)} aria-label={`Next: ${next.title}`}>
+                <button type="button" onClick={() => onGo(next.id, 'next')} aria-label={`Next: ${next.title}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={next.object.src} alt="" draggable={false} />
                   <span aria-hidden="true">→</span>
@@ -327,10 +322,10 @@ function ChapterSheet({
 
 const round = (n: number) => Math.round(n * 10) / 10
 
-/** Final spots for one layout: the defaults in chapters.ts plus the editor's changes. */
-function layoutText(layout: Layout, moves: Record<string, Move>) {
+/** Final spots: the defaults in chapters.ts plus the editor's changes. */
+function layoutText(moves: Record<string, Move>) {
   const lines = ALL_SPOTS.map(({ id, o }) => {
-    const s = o[layout]
+    const s = o.wide
     const m = moves[id]
     const x = round(s.x + (m?.dx ?? 0))
     const y = round(s.y + (m?.dy ?? 0))
@@ -338,17 +333,15 @@ function layoutText(layout: Layout, moves: Record<string, Move>) {
     const r = round(s.r + (m?.dr ?? 0))
     return `${id}: { x: ${x}, y: ${y}, w: ${w}, r: ${r} }`
   })
-  return `${layout} layout\n${lines.join('\n')}`
+  return `layout\n${lines.join('\n')}`
 }
 
 function LayoutEditor({
-  layout,
   moves,
   selected,
   adjust,
   reset,
 }: {
-  layout: Layout
   moves: Record<string, Move>
   selected: string | null
   adjust: (id: string, change: { dr?: number; dw?: number }) => void
@@ -359,7 +352,7 @@ function LayoutEditor({
   const nudge = (change: { dr?: number; dw?: number }) => selected && adjust(selected, change)
 
   const copy = async () => {
-    const text = layoutText(layout, moves)
+    const text = layoutText(moves)
     try {
       await navigator.clipboard.writeText(text)
       setCopied('Copied! Paste it to Claude.')
@@ -371,7 +364,7 @@ function LayoutEditor({
   return (
     <div className={styles.editor} role="region" aria-label="Layout editor" data-no-pan>
       <div className={styles.editorHead}>
-        <strong>Layout editor · {layout === 'narrow' ? 'phone' : 'big screen'}</strong>
+        <strong>Layout editor</strong>
         <span>{name ? `Selected: ${name}` : 'Tap or drag something'}</span>
       </div>
       <div className={styles.editorRow}>
@@ -401,5 +394,48 @@ function LayoutEditor({
           <p>{copied}</p>
         ))}
     </div>
+  )
+}
+
+/** A past year's card: a little moment with the card before its site opens in a new tab. */
+function PastCardSheet({ card, onClose }: { card: BedLink | null; onClose: () => void }) {
+  const { ref, requestClose, onCancel } = useDialog(card !== null, onClose)
+  const year = card?.to.replace('/', '')
+
+  return (
+    <dialog
+      ref={ref}
+      className={styles.cardSheet}
+      onClose={onClose}
+      onCancel={onCancel}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) requestClose()
+      }}
+      aria-labelledby="past-card-title"
+    >
+      {card && (
+        <div className={styles.cardSheetInner}>
+          <button type="button" className={styles.close} onClick={requestClose} aria-label="Close">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+            </svg>
+          </button>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            className={styles.cardSheetArt}
+            src={card.src}
+            alt=""
+            draggable={false}
+            style={{ aspectRatio: card.aspect }}
+          />
+          <h2 id="past-card-title" className={styles.cardSheetTitle}>
+            {year}
+          </h2>
+          <a className={styles.doorButton} href={card.to} target="_blank" rel="noopener">
+            Open the {year} card ↗
+          </a>
+        </div>
+      )}
+    </dialog>
   )
 }

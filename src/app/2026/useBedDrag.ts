@@ -6,8 +6,8 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPoi
  * Drag things around on the bed. Moves stay on this device only: they are
  * kept in localStorage and never sent anywhere.
  *
- * Offsets are in % of the bed's width (like item positions), and phones and
- * bigger screens keep separate arrangements because their layouts differ.
+ * Offsets are in % of the bed's width (like item positions). Every screen
+ * shares one arrangement: the bed is a canvas you pan and zoom.
  *
  * Works like a canvas: touch, mouse and pen all drag straight away (the
  * items have touch-action: none), and things can be dragged off the screen.
@@ -16,26 +16,27 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPoi
 
 /** dr (degrees) and dw (% of bed width) are only set in the layout editor. */
 export type Move = { dx: number; dy: number; z: number; dr?: number; dw?: number }
-export type Layout = 'narrow' | 'wide'
-type Moves = Record<Layout, Record<string, Move>>
+type Moves = Record<string, Move>
 
 const STORAGE_KEY = 'holiday2026:moves'
 // The layout editor (/2026#layout) keeps its own draft so visitor moves stay separate
 const EDITOR_KEY = 'holiday2026:layout-draft'
 const SLOP_PX = 8
-const WIDE_MIN_PX = 700
+/** Sent by useBedPan when a second finger turns a drag into a pinch. */
+export const PINCH_EVENT = 'holiday2026:pinch'
 
 function load(key: string): Moves {
   try {
     const raw = localStorage.getItem(key)
     if (raw) {
+      // Saved as { wide } from when phones had their own layout
       const m = JSON.parse(raw)
-      return { narrow: m.narrow ?? {}, wide: m.wide ?? {} }
+      return m.wide ?? {}
     }
   } catch {
     // Private mode or bad data: start fresh
   }
-  return { narrow: {}, wide: {} }
+  return {}
 }
 
 type Active = {
@@ -51,31 +52,47 @@ type Active = {
 
 export function useBedDrag(bedRef: React.RefObject<HTMLElement | null>, editing = false) {
   const key = editing ? EDITOR_KEY : STORAGE_KEY
-  const [moves, setMoves] = useState<Moves>({ narrow: {}, wide: {} })
-  const [layout, setLayout] = useState<Layout>('narrow')
+  const [moves, setMoves] = useState<Moves>({})
   const [selected, setSelected] = useState<string | null>(null)
   const active = useRef<Active | null>(null)
   const justDragged = useRef(false)
   const topZ = useRef(100)
+  const fingers = useRef(new Set<number>())
 
   // Read saved moves after hydration so server and client markup match
   useEffect(() => {
     const m = load(key)
     // eslint-disable-next-line react-hooks/set-state-in-effect -- restore from localStorage
     setMoves(m)
-    const zs = [...Object.values(m.narrow), ...Object.values(m.wide)].map((v) => v.z)
+    const zs = Object.values(m).map((v) => v.z)
     topZ.current = Math.max(100, ...zs)
   }, [key])
 
+  // A pinch that starts on an item zooms instead: put the item back
   useEffect(() => {
-    const bed = bedRef.current
-    if (!bed) return
-    const ro = new ResizeObserver(([entry]) => {
-      setLayout(entry.contentRect.width >= WIDE_MIN_PX ? 'wide' : 'narrow')
-    })
-    ro.observe(bed)
-    return () => ro.disconnect()
-  }, [bedRef])
+    const cancel = () => {
+      const a = active.current
+      if (!a) return
+      a.el.style.setProperty('--dx', String(a.base.dx))
+      a.el.style.setProperty('--dy', String(a.base.dy))
+      if (a.el.hasPointerCapture(a.pointerId)) a.el.releasePointerCapture(a.pointerId)
+      active.current = null
+      delete a.el.dataset.lifted
+    }
+    // Count fingers so a second one never starts its own drag
+    const downs = (e: PointerEvent) => fingers.current.add(e.pointerId)
+    const ups = (e: PointerEvent) => fingers.current.delete(e.pointerId)
+    window.addEventListener(PINCH_EVENT, cancel)
+    window.addEventListener('pointerdown', downs, true)
+    window.addEventListener('pointerup', ups, true)
+    window.addEventListener('pointercancel', ups, true)
+    return () => {
+      window.removeEventListener(PINCH_EVENT, cancel)
+      window.removeEventListener('pointerdown', downs, true)
+      window.removeEventListener('pointerup', ups, true)
+      window.removeEventListener('pointercancel', ups, true)
+    }
+  }, [])
 
   // While something is lifted, stop the page from scrolling under the finger.
   // This has to be a non-passive native listener; React's are passive.
@@ -90,7 +107,7 @@ export function useBedDrag(bedRef: React.RefObject<HTMLElement | null>, editing 
   const save = useCallback(
     (next: Moves) => {
       try {
-        localStorage.setItem(key, JSON.stringify(next))
+        localStorage.setItem(key, JSON.stringify({ wide: next }))
       } catch {
         // Storage full or blocked: moves just won't survive a reload
       }
@@ -119,10 +136,7 @@ export function useBedDrag(bedRef: React.RefObject<HTMLElement | null>, editing 
     const dx = parseFloat(a.el.style.getPropertyValue('--dx')) || 0
     const dy = parseFloat(a.el.style.getPropertyValue('--dy')) || 0
     setMoves((prev) => {
-      const next = {
-        ...prev,
-        [layout]: { ...prev[layout], [a.id]: { ...prev[layout][a.id], dx, dy, z: topZ.current } },
-      }
+      const next = { ...prev, [a.id]: { ...prev[a.id], dx, dy, z: topZ.current } }
       save(next)
       return next
     })
@@ -130,13 +144,13 @@ export function useBedDrag(bedRef: React.RefObject<HTMLElement | null>, editing 
 
   const handlers = (id: string) => ({
     onPointerDown: (e: ReactPointerEvent<HTMLElement>) => {
-      if (e.button !== 0 || active.current) return
+      if (e.button !== 0 || active.current || fingers.current.size > 1) return
       const bed = bedRef.current
       if (!bed) return
       const el = e.currentTarget
       if (editing) setSelected(id)
       const scale = bed.getBoundingClientRect().width / 100
-      const base = moves[layout][id] ?? { dx: 0, dy: 0, z: 0 }
+      const base = moves[id] ?? { dx: 0, dy: 0, z: 0 }
       const a: Active = {
         id,
         el,
@@ -176,29 +190,28 @@ export function useBedDrag(bedRef: React.RefObject<HTMLElement | null>, editing 
     },
   })
 
-  /** Inline style for an item's saved move in the current layout. */
+  /** Inline style for an item's saved move. */
   const moveStyle = (id: string) => {
-    const m = moves[layout][id]
+    const m = moves[id]
     return m ? { '--dx': m.dx, '--dy': m.dy, '--dr': m.dr ?? 0, '--dw': m.dw ?? 0, zIndex: m.z } : undefined
   }
 
   /** Editor only: turn or resize an item, on top of any drag. */
   const adjust = (id: string, change: { dr?: number; dw?: number }) => {
     setMoves((prev) => {
-      const m = prev[layout][id] ?? { dx: 0, dy: 0, z: topZ.current }
+      const m = prev[id] ?? { dx: 0, dy: 0, z: topZ.current }
       const nm = { ...m, dr: (m.dr ?? 0) + (change.dr ?? 0), dw: (m.dw ?? 0) + (change.dw ?? 0) }
-      const next = { ...prev, [layout]: { ...prev[layout], [id]: nm } }
+      const next = { ...prev, [id]: nm }
       save(next)
       return next
     })
   }
 
-  const hasMoves = Object.keys(moves[layout]).length > 0
+  const hasMoves = Object.keys(moves).length > 0
 
   const reset = () => {
-    const next = { ...moves, [layout]: {} }
-    setMoves(next)
-    save(next)
+    setMoves({})
+    save({})
     bedRef.current?.querySelectorAll<HTMLElement>('[data-drag]').forEach((el) => {
       el.style.removeProperty('--dx')
       el.style.removeProperty('--dy')
@@ -206,5 +219,5 @@ export function useBedDrag(bedRef: React.RefObject<HTMLElement | null>, editing 
     })
   }
 
-  return { handlers, moveStyle, hasMoves, reset, layout, moves: moves[layout], selected, adjust }
+  return { handlers, moveStyle, hasMoves, reset, moves, selected, adjust }
 }
