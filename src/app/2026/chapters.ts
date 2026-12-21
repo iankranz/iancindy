@@ -299,6 +299,7 @@ export const CHAPTERS: Chapter[] = [
       { src: `${PH}/florida/03.webp`, alt: 'Cindy hugs Ian from behind on a beach chair, shot on black-and-white film' },
       { src: `${PH}/florida/04.webp`, alt: 'Family on a pontoon boat, shot on film' },
       { src: `${PH}/florida/05.webp`, alt: 'Celebrating a 60th birthday with gold 60 balloons' },
+      { src: `${PH}/florida/06.webp`, alt: 'Steve throws his arms up under gold Happy Birthday balloons, shot on film' },
     ],
     photoSlots: 0,
     object: {
@@ -339,6 +340,7 @@ export const CHAPTERS: Chapter[] = [
       { src: `${PH}/odds-ends/03.webp`, alt: 'Cindy grinning with a coffee on a quick stop in Banff' },
       { src: `${PH}/odds-ends/01.webp`, alt: 'Friends stretching hand-pulled noodles together at home' },
       { src: `${PH}/odds-ends/02.webp`, alt: 'Ian swinging away at the batting cages' },
+      { src: `${PH}/odds-ends/04.webp`, alt: 'Friends crowded together at a party under big black balloons, shot on film' },
     ],
     photoSlots: 0,
     object: {
