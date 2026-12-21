@@ -48,13 +48,31 @@ export function useBedPan(canvasRef: React.RefObject<HTMLElement | null>) {
     const page = canvas?.closest('main')
     if (!canvas || !page) return
 
-    // Smallest zoom shows the whole canvas with room around it
+    /**
+     * Everything on the canvas, in canvas pixels. Objects and the light
+     * strand can sit past the canvas's edges (to be found by panning), so
+     * the pannable area grows to take them in. Measured when a gesture
+     * starts, not on every move.
+     */
+    let box = { l: 0, t: 0, r: canvas.offsetWidth, b: canvas.offsetHeight }
+    const measure = () => {
+      const c = canvas.getBoundingClientRect()
+      // The canvas's own on-screen scale, whatever the view says
+      const s = c.width / canvas.offsetWidth || 1
+      box = { l: 0, t: 0, r: canvas.offsetWidth, b: canvas.offsetHeight }
+      canvas.querySelectorAll<HTMLElement | SVGElement>('[data-drag], svg path').forEach((el) => {
+        const e = el.getBoundingClientRect()
+        if (!e.width && !e.height) return
+        box.l = Math.min(box.l, (e.left - c.left) / s)
+        box.t = Math.min(box.t, (e.top - c.top) / s)
+        box.r = Math.max(box.r, (e.right - c.left) / s)
+        box.b = Math.max(box.b, (e.bottom - c.top) / s)
+      })
+    }
+
+    // Smallest zoom shows everything with room around it
     const minScale = () =>
-      Math.min(
-        homeView(canvas).s,
-        screenOf(canvas).h / canvas.offsetHeight,
-        screenOf(canvas).w / canvas.offsetWidth
-      ) * 0.8
+      Math.min(homeView(canvas).s, screenOf(canvas).h / (box.b - box.t), screenOf(canvas).w / (box.r - box.l)) * 0.8
 
     // Keep the middle of the screen somewhere on the canvas
     const clamp = (v: View): View => {
@@ -62,8 +80,8 @@ export function useBedPan(canvasRef: React.RefObject<HTMLElement | null>) {
       const s = Math.min(MAX_S, Math.max(minScale(), v.s))
       return {
         s,
-        x: Math.min(w / 2, Math.max(w / 2 - canvas.offsetWidth * s, v.x)),
-        y: Math.min(h / 2, Math.max(h / 2 - canvas.offsetHeight * s, v.y)),
+        x: Math.min(w / 2 - box.l * s, Math.max(w / 2 - box.r * s, v.x)),
+        y: Math.min(h / 2 - box.t * s, Math.max(h / 2 - box.b * s, v.y)),
       }
     }
     const isHome = (v: View) => {
@@ -91,7 +109,12 @@ export function useBedPan(canvasRef: React.RefObject<HTMLElement | null>) {
       window.clearTimeout(glideTimer)
       glideTimer = window.setTimeout(() => delete page.dataset.glide, GLIDE_MS)
     }
-    api.current = { recenter: () => glideTo(homeView(canvas)) }
+    api.current = {
+      recenter: () => {
+        measure()
+        glideTo(homeView(canvas))
+      },
+    }
 
     /** Zoom to scale s keeping the canvas point under screen point p still. */
     const zoomAt = (from: View, s: number, screenP: Pt, screenTo: Pt = screenP) => {
@@ -105,6 +128,7 @@ export function useBedPan(canvasRef: React.RefObject<HTMLElement | null>) {
       apply({ s: cs, x: to.x - cx * cs, y: to.y - cy * cs })
     }
 
+    measure()
     apply(homeView(canvas))
 
     // ----- Pointers: one finger pans, two pinch -----
@@ -119,6 +143,7 @@ export function useBedPan(canvasRef: React.RefObject<HTMLElement | null>) {
     const down = (e: PointerEvent) => {
       const t = e.target as HTMLElement
       if (t.closest(NO_PINCH)) return
+      if (!pts.size) measure()
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY })
       if (pts.size === 2) {
         const { m, d } = mid()
@@ -169,6 +194,7 @@ export function useBedPan(canvasRef: React.RefObject<HTMLElement | null>) {
     const wheel = (e: WheelEvent) => {
       if ((e.target as HTMLElement).closest('dialog, [data-no-pan]')) return
       e.preventDefault()
+      if (!wheelTimer) measure()
       const v = viewRef.current
       if (e.ctrlKey) {
         // Trackpad pinches send small steps; a mouse wheel notch is capped so it doesn't leap
@@ -178,7 +204,10 @@ export function useBedPan(canvasRef: React.RefObject<HTMLElement | null>) {
         apply({ ...v, x: v.x - e.deltaX, y: v.y - e.deltaY })
       }
       window.clearTimeout(wheelTimer)
-      wheelTimer = window.setTimeout(commit, 120)
+      wheelTimer = window.setTimeout(() => {
+        wheelTimer = 0
+        commit()
+      }, 120)
     }
 
     // ----- Safari's own trackpad pinch -----
@@ -186,6 +215,7 @@ export function useBedPan(canvasRef: React.RefObject<HTMLElement | null>) {
     type GestureEvent = UIEvent & { scale: number; clientX: number; clientY: number }
     const gStart = (e: Event) => {
       e.preventDefault()
+      measure()
       gestureBase = viewRef.current
     }
     const gChange = (e: Event) => {
@@ -207,6 +237,7 @@ export function useBedPan(canvasRef: React.RefObject<HTMLElement | null>) {
         return
       }
       lastW = window.innerWidth
+      measure()
       apply(homeView(canvas))
       commit()
     }
