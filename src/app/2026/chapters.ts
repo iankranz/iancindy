@@ -238,8 +238,8 @@ export const CHAPTERS: Chapter[] = [
     when: null,
     caption: null,
     photos: [
-      { src: `${PH}/baseball/01.webp`, alt: 'Cindy with a helmet sundae at Citi Field' },
       { src: `${PH}/baseball/02.webp`, alt: 'Selfie at Citi Field' },
+      { src: `${PH}/baseball/01.webp`, alt: 'Cindy with a helmet sundae at Citi Field' },
       { src: `${PH}/baseball/03.webp`, alt: 'Bundled up for a cold game' },
       { src: `${PH}/baseball/04.webp`, alt: 'On the field at Citi Field' },
       { src: `${PH}/baseball/05.webp`, alt: 'Friends in Mets caps in the stands at Citi Field' },
