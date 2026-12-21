@@ -205,7 +205,8 @@ export const CHAPTERS: Chapter[] = [
     title: 'Ian’s solo adventures',
     label: 'Ian solo',
     when: null,
-    caption: null,
+    caption:
+      'Ian took a trip home to hang out at the lake with his family and go to the Bristol Renaissance Faire. He also took a quick trip to Pennsylvania for Joe’s bachelor party.',
     photos: [
       { src: `${PH}/ian-solo/01.webp`, alt: 'Ian and family on a pontoon boat on the lake' },
       { src: `${PH}/ian-solo/02.webp`, alt: 'The family on the deck by the lake' },
