@@ -201,13 +201,14 @@ export const CHAPTERS: Chapter[] = [
       { src: `${PH}/ian-solo/02.webp`, alt: 'The family on the deck by the lake' },
       { src: `${PH}/ian-solo/03.webp`, alt: 'Crowds by the stage at the Renaissance fair' },
       { src: `${PH}/ian-solo/04.webp`, alt: 'Watching a show at the Renaissance fair' },
+      { src: `${PH}/ian-solo/05.webp`, alt: 'Friends at Joe’s bachelor party, holding one of the guys sideways in the backyard' },
     ],
     photoSlots: 0,
     object: {
-      src: `${OBJ}/sword.webp`,
-      aspect: 1000 / 461,
-      alt: 'A wooden toy sword from the Renaissance fair',
-      wide: { x: 6, y: 64, w: 22, r: -4 },
+      src: `${OBJ}/coin-pouch.webp`,
+      aspect: 800 / 716,
+      alt: 'A leather coin pouch spilling gold and silver pirate coins',
+      wide: { x: 8, y: 62, w: 15, r: -4 },
     },
   },
   {
