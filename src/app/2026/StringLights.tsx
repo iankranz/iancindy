@@ -73,8 +73,8 @@ function sample(points: Pt[], steps = 16): Pt[] {
 }
 
 /** The wire's path, and bulbs spaced evenly along it (by on-screen length). */
-function build(layout: Layout) {
-  const { aspect, points } = ROUTES[layout]
+function build(layout: Layout, points: Pt[] = ROUTES[layout].points) {
+  const { aspect } = ROUTES[layout]
   const line = sample(points)
   const len = [0]
   for (let i = 1; i < line.length; i++) {
@@ -108,8 +108,51 @@ function build(layout: Layout) {
 
 const STRANDS: Record<Layout, ReturnType<typeof build>> = { wide: build('wide'), narrow: build('narrow') }
 
-export default function StringLights() {
-  const { d, bulbs: BULBS } = STRANDS[useLayout()]
+// The layout editor keeps a draft of the wire's points per layout here
+export const LIGHTS_DRAFT_KEY = 'holiday2026:lights-draft'
+export const LIGHTS_RESET_EVENT = 'holiday2026:lights-reset'
+
+/** The draft route for a layout, if the editor has changed it. */
+export function lightsDraft(layout: Layout): Pt[] | null {
+  try {
+    const all = JSON.parse(localStorage.getItem(LIGHTS_DRAFT_KEY) ?? '{}')
+    return Array.isArray(all[layout]) ? all[layout] : null
+  } catch {
+    return null
+  }
+}
+
+function saveDraft(layout: Layout, points: Pt[] | null) {
+  try {
+    const all = JSON.parse(localStorage.getItem(LIGHTS_DRAFT_KEY) ?? '{}')
+    if (points) all[layout] = points
+    else delete all[layout]
+    localStorage.setItem(LIGHTS_DRAFT_KEY, JSON.stringify(all))
+  } catch {
+    // Storage blocked: the edit just won't survive a reload
+  }
+}
+
+/** Points of the route as text for "Copy layout". */
+export function lightsText(layout: Layout) {
+  const pts = lightsDraft(layout) ?? ROUTES[layout].points
+  return `lights ${layout}: [${pts.map(([x, y]) => `[${Math.round(x)}, ${Math.round(y)}]`).join(', ')}]`
+}
+
+export default function StringLights({ editing = false }: { editing?: boolean }) {
+  const layout = useLayout()
+  const [draft, setDraft] = useState<{ layout: Layout; points: Pt[] } | null>(null)
+  const points = editing && draft?.layout === layout ? draft.points : null
+  const { d, bulbs: BULBS } = points ? build(layout, points) : STRANDS[layout]
+
+  // In the editor, start from any saved draft
+  useEffect(() => {
+    if (!editing) return
+    const load = () => setDraft({ layout, points: lightsDraft(layout) ?? ROUTES[layout].points })
+    load()
+    window.addEventListener(LIGHTS_RESET_EVENT, load)
+    return () => window.removeEventListener(LIGHTS_RESET_EVENT, load)
+  }, [editing, layout])
   const [bulbs, setBulbs] = useState(ALL_ON)
   const [flicker, setFlicker] = useState<Set<number>>(new Set())
   const pending = useRef(0) // our own requests in flight; skip polls meanwhile
@@ -166,7 +209,7 @@ export default function StringLights() {
     send({ i }, bulbs.slice(0, i) + (bulbs[i] === '1' ? '0' : '1') + bulbs.slice(i + 1))
 
   return (
-    <div className={styles.strand}>
+    <div className={styles.strand} data-editing={editing || undefined}>
       <svg className={styles.wire} viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
         <path d={d} />
       </svg>
@@ -189,6 +232,78 @@ export default function StringLights() {
           </button>
         )
       })}
+      {editing && draft?.layout === layout && (
+        <RouteHandles
+          points={draft.points}
+          onChange={(next) => {
+            setDraft({ layout, points: next })
+            saveDraft(layout, next)
+          }}
+        />
+      )}
     </div>
+  )
+}
+
+/**
+ * Layout editor only: a dot on every point the wire passes through. Drag a
+ * dot to bend the wire, double-click (or double-tap) it to add a point just
+ * after it, and tap its × to remove it.
+ */
+function RouteHandles({ points, onChange }: { points: Pt[]; onChange: (p: Pt[]) => void }) {
+  const [picked, setPicked] = useState<number | null>(null)
+  const drag = useRef<{ i: number; box: DOMRect } | null>(null)
+
+  const move = (e: React.PointerEvent) => {
+    const g = drag.current
+    if (!g) return
+    const x = ((e.clientX - g.box.left) / g.box.width) * 1000
+    const y = ((e.clientY - g.box.top) / g.box.height) * 1000
+    onChange(points.map((p, i) => (i === g.i ? [Math.round(x), Math.round(y)] : p)))
+  }
+
+  return (
+    <>
+      {points.map(([x, y], i) => (
+        <span
+          key={i}
+          className={styles.routeHandle}
+          data-picked={picked === i || undefined}
+          data-drag
+          style={{ left: `${x / 10}%`, top: `${y / 10}%` }}
+          onPointerDown={(e) => {
+            e.stopPropagation()
+            const box = (e.currentTarget.parentElement as HTMLElement).getBoundingClientRect()
+            drag.current = { i, box }
+            setPicked(i)
+            e.currentTarget.setPointerCapture(e.pointerId)
+          }}
+          onPointerMove={move}
+          onPointerUp={() => (drag.current = null)}
+          onPointerCancel={() => (drag.current = null)}
+          onDoubleClick={() => {
+            const next = points[i + 1] ?? [points[i][0] + 40, points[i][1]]
+            const mid: Pt = [Math.round((points[i][0] + next[0]) / 2), Math.round((points[i][1] + next[1]) / 2)]
+            onChange([...points.slice(0, i + 1), mid, ...points.slice(i + 1)])
+            setPicked(i + 1)
+          }}
+        >
+          {picked === i && points.length > 2 && (
+            <button
+              type="button"
+              className={styles.routeRemove}
+              aria-label="Remove this point"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={() => {
+                onChange(points.filter((_, j) => j !== i))
+                setPicked(null)
+              }}
+            >
+              ×
+            </button>
+          )}
+        </span>
+      ))}
+    </>
   )
 }

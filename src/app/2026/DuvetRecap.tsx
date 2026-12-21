@@ -21,7 +21,7 @@ import {
 import { openFrontDoor } from './FrontDoor'
 import Lightbox from './Lightbox'
 import Slideshow, { type Slide } from './Slideshow'
-import StringLights from './StringLights'
+import StringLights, { LIGHTS_DRAFT_KEY, LIGHTS_RESET_EVENT, lightsText } from './StringLights'
 import { useBedDrag, type Move } from './useBedDrag'
 import type { Layout } from './useLayout'
 import { useBedPan } from './useBedPan'
@@ -177,7 +177,7 @@ export default function DuvetRecap({ heading }: { heading: ReactNode }) {
             )}
           </div>
         </div>
-        <StringLights />
+        <StringLights editing={editing} />
       </div>
       {editing && (
         <LayoutEditor
@@ -367,7 +367,7 @@ function LayoutEditor({
   const nudge = (change: { dr?: number; dw?: number }) => selected && adjust(selected, change)
 
   const copy = async () => {
-    const text = layoutText(layout, moves)
+    const text = `${layoutText(layout, moves)}\n${lightsText(layout)}`
     try {
       await navigator.clipboard.writeText(text)
       setCopied('Copied! Paste it to Claude.')
@@ -382,6 +382,9 @@ function LayoutEditor({
         <strong>Layout editor · {layout === 'narrow' ? 'phone' : 'big screen'}</strong>
         <span>{name ? `Selected: ${name}` : 'Tap or drag something'}</span>
       </div>
+      <p className={styles.editorHint}>
+        Lights: drag the blue dots to bend the wire. Double-click a dot to add one after it; tap × to remove.
+      </p>
       <div className={styles.editorRow}>
         <button type="button" disabled={!name} onClick={() => nudge({ dr: -5 })} aria-label="Turn left">
           ↺
@@ -395,7 +398,18 @@ function LayoutEditor({
         <button type="button" disabled={!name} onClick={() => nudge({ dw: 1 })} aria-label="Bigger">
           +
         </button>
-        <button type="button" onClick={reset}>
+        <button
+          type="button"
+          onClick={() => {
+            reset()
+            try {
+              localStorage.removeItem(LIGHTS_DRAFT_KEY)
+            } catch {
+              // Nothing saved
+            }
+            window.dispatchEvent(new Event(LIGHTS_RESET_EVENT))
+          }}
+        >
           Reset
         </button>
         <button type="button" className={styles.editorPrimary} onClick={copy}>

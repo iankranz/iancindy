@@ -945,6 +945,12 @@ button.item:focus-visible {
   margin-bottom: 8px;
 }
 
+.editorHint {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: #555;
+}
+
 .editorRow {
   display: flex;
   flex-wrap: wrap;
@@ -985,11 +991,51 @@ button.item:focus-visible {
    A strand of C9 bulbs looping around the canvas that everyone shares. */
 
 .strand {
-  /* Over the whole canvas; only the bulbs take taps */
+  /* Spans the whole canvas, under the objects; only the bulbs take taps */
   position: absolute;
   inset: 0;
-  z-index: 3;
+  z-index: 1;
   pointer-events: none;
+}
+
+/* In the layout editor the wire comes to the top so its points can be grabbed */
+.strand[data-editing] {
+  z-index: 5;
+}
+
+/* Layout editor: the points the wire passes through */
+.routeHandle {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #1d4fd8;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+  z-index: 50;
+}
+
+.routeHandle[data-picked] {
+  background: var(--red);
+}
+
+.routeRemove {
+  position: absolute;
+  left: 14px;
+  top: -20px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  font: 700 15px/24px var(--font-inter), system-ui, sans-serif;
+  cursor: pointer;
 }
 
 .wire {
