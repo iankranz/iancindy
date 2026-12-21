@@ -290,10 +290,10 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     id: 'florida',
-    title: 'Florida',
-    label: 'Florida',
-    when: null,
-    caption: 'In honor of Steve’s (Ian’s dad) 60th birthday, the Kranz family met up in Marco Island for a beachy Thanksgiving.',
+    title: 'Marco Island',
+    label: 'Marco Island',
+    when: 'November',
+    caption: 'In honor of Steve’s (Ian’s dad) 60th birthday, the Kranz family met up in Florida for a beach-y Thanksgiving.',
     photos: [
       { src: `${PH}/florida/01.webp`, alt: 'Lunch on the dock with family, shot on film' },
       { src: `${PH}/florida/02.webp`, alt: 'Shells from the beach laid out on a towel' },
@@ -338,9 +338,9 @@ export const CHAPTERS: Chapter[] = [
     when: null,
     caption: 'Some extra moments that brought us joy :-)',
     photos: [
-      { src: `${PH}/odds-ends/03.webp`, alt: 'Cindy grinning with a coffee on a quick stop in Banff', caption: 'A quick stop in Banff' },
+      { src: `${PH}/odds-ends/03.webp`, alt: 'Cindy grinning with a coffee on a quick stop in Banff', caption: 'A quick stop in Banff for Cindy' },
       { src: `${PH}/odds-ends/01.webp`, alt: 'Friends stretching hand-pulled noodles together at home', caption: 'Hand-pulled noodle night' },
-      { src: `${PH}/odds-ends/04.webp`, alt: 'Friends crowded together at a party under big black balloons, shot on film', caption: 'Party under the black balloons' },
+      { src: `${PH}/odds-ends/04.webp`, alt: 'Friends crowded together at a party under big black balloons, shot on film', caption: 'Flex reunion at Rebecca’s bday party' },
       { src: `${PH}/odds-ends/05.webp`, alt: 'A Wicked Playbill held up in the Gershwin Theatre before the show', caption: 'Wicked on Broadway' },
       { src: `${PH}/odds-ends/06.webp`, alt: 'Three friends smiling on a bench on a string-lit street at night, sharing a bubble waffle', caption: 'Cindy with Maurene and Sarah in SF' },
       { src: `${PH}/odds-ends/07.webp`, alt: 'Five family members of three generations gathered on a covered porch', caption: 'The Qian side of Cindy’s family' },
