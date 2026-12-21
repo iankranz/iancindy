@@ -19,6 +19,7 @@ import {
   type Chapter,
 } from './chapters'
 import { openFrontDoor } from './FrontDoor'
+import Comments from './Comments'
 import Lightbox from './Lightbox'
 import Reacts from './Reacts'
 import Slideshow, { type Slide } from './Slideshow'
@@ -320,6 +321,7 @@ function ChapterSheet({
                 </p>
               ))}
               <Reacts chapter={chapter.id} />
+              <Comments chapter={chapter.id} />
             </div>
             <nav className={styles.sheetNav} aria-label="Chapters">
               {prev ? (

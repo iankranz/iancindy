@@ -547,6 +547,109 @@ button.item:focus-visible {
   }
 }
 
+/* ---------- Comments ---------- */
+
+.comments {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid #eee8dc;
+}
+
+.commentList {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.comment p {
+  margin: 2px 0 0;
+  font-size: 16px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.commentHead {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.commentHead span {
+  color: #888;
+  font-size: 13px;
+}
+
+.commentDelete {
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #888;
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.commentForm {
+  display: grid;
+  gap: 8px;
+}
+
+.commentForm textarea,
+.commentForm input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1.5px solid #e2ddd3;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  /* 16px stops iOS zooming in on focus */
+  font: inherit;
+  font-size: 16px;
+  resize: vertical;
+}
+
+.commentForm textarea:focus,
+.commentForm input:focus {
+  outline: none;
+  border-color: var(--ink);
+}
+
+.commentRow {
+  display: flex;
+  gap: 8px;
+}
+
+.commentRow button {
+  flex: none;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--red);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.commentRow button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.commentError {
+  margin: 0;
+  color: var(--red);
+  font-size: 14px;
+}
+
 /* ---------- Chapter slideshow ---------- */
 
 .slideshow {
