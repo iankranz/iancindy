@@ -55,8 +55,8 @@ export default function Holiday2026() {
               <StretchedWord word="HOLIDAYS" className={styles.yearWord} />
             </h1>
             <p className={styles.intro}>
-              Tap objects to open. Drag to move.{' '}
-              <span className={styles.introLine}>Tap the lights to turn them on and off.</span>
+              Drag objects and explore, tap to learn more.{' '}
+              <span className={styles.introLine}>Turn lights on and off for everyone to see.</span>
             </p>
           </header>
         }
