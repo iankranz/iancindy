@@ -1,10 +1,10 @@
 import { CHAPTERS } from './chapters'
 
-/** The reactions always shown under every chapter, in order. */
+/** Suggestions under a chapter nobody has reacted to yet. */
 export const PRESETS = ['❤️', '😂', '🥹', '😮', '🎉']
 
 /** Quick picks in the + picker. Any other emoji can be typed in. */
-export const QUICK_PICKS = ['🎄', '⛄️', '🥳', '😍', '👏', '🙌', '🔥', '😭', '🤯', '💯', '✨', '🍾', '🫶', '🥂', '👀', '🐶']
+export const QUICK_PICKS = ['❤️', '😂', '🥹', '😮', '🎉', '🎄', '⛄️', '🥳', '😍', '👏', '🙌', '🔥', '😭', '🤯', '💯', '✨', '🍾', '🫶', '🥂', '👀', '🐶']
 
 /** A chapter can collect at most this many different emoji. */
 export const MAX_KINDS = 30

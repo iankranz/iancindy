@@ -7,8 +7,9 @@ import styles from './page.module.css'
 /**
  * A row of emoji under a chapter. Counts are shared by everyone; tapping
  * one adds yours (with a little pop), tapping it again takes it back.
- * The + button adds any other emoji (quick picks, or type one in); those
- * join the row for everyone. This browser remembers which ones are its own.
+ * A chapter nobody has reacted to shows a few suggestions; after the first
+ * reaction the row shows only what people used, and the + button adds any
+ * other emoji (quick picks, or type one in) for everyone. This browser remembers which ones are its own.
  */
 
 const MINE_KEY = 'holiday2026:my-reacts'
@@ -102,11 +103,13 @@ export default function Reacts({ chapter }: { chapter: string }) {
 
   const mineHere = mine[chapter] ?? []
   const here = counts[chapter] ?? {}
-  // Presets first, then everyone's custom ones (most used first), then any of ours still on the way
-  const custom = Object.keys(here)
-    .filter((e) => !PRESETS.includes(e) && (here[e] ?? 0) > 0)
+  // Once anyone has reacted, the row is just the emoji people used (most used first,
+  // then any of ours still on the way). Until then, the presets are suggestions.
+  const used = Object.keys(here)
+    .filter((e) => (here[e] ?? 0) > 0)
     .sort((a, b) => (here[b] ?? 0) - (here[a] ?? 0))
-  const row = [...PRESETS, ...custom, ...mineHere.filter((e) => !PRESETS.includes(e) && !custom.includes(e))]
+  const onTheWay = mineHere.filter((e) => !used.includes(e))
+  const row = used.length || onTheWay.length ? [...used, ...onTheWay] : PRESETS
 
   /** From the picker: add it (or just close if it's already ours). */
   const pick = (e: Emoji) => {
