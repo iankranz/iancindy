@@ -88,7 +88,7 @@
 
 .intro {
   margin: 12px 0 0;
-  max-width: 42ch;
+  /* As wide as HAPPY HOLIDAYS above it, so it rarely wraps */
   font-size: 18px;
   line-height: 1.45;
   /* Takes up two lines' room whatever it says, so the bed (and everything
