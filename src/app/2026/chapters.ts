@@ -420,4 +420,4 @@ export const LINKS: BedLink[] = [
 ]
 
 /** Bed height in % of its width. */
-export const BED_HEIGHT = { narrow: 430, wide: 99 }
+export const BED_HEIGHT = { narrow: 215, wide: 99 }
