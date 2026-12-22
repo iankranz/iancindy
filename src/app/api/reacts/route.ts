@@ -1,4 +1,4 @@
-import { CHAPTER_IDS, isEmoji, isReacts, MAX_KINDS, PRESETS, type Reacts } from '../../2026/reacts'
+import { CHAPTER_IDS, isEmoji, isReacts, MAX_KINDS, type Reacts } from '../../2026/reacts'
 import { noStore, readBody, sharedDoc } from '../_lib/doc'
 
 /**
@@ -32,8 +32,8 @@ export async function POST(req: Request) {
     full = on && !(emoji in counts) && Object.keys(counts).length >= MAX_KINDS
     if (full) return now
     const n = Math.max(0, (counts[emoji] ?? 0) + (on ? 1 : -1))
-    // Custom emoji leave the row when nobody's using them any more
-    if (n === 0 && !PRESETS.includes(emoji)) delete counts[emoji]
+    // An emoji leaves the row when nobody's using it any more
+    if (n === 0) delete counts[emoji]
     else counts[emoji] = n
     return { ...now, [chapter]: counts }
   })
