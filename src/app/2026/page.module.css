@@ -329,7 +329,8 @@ button.item:focus-visible {
   }
 
   .action {
-    margin: 0 4px 3px;
+    width: auto;
+    margin: 0 6px 3px;
   }
 }
 
@@ -1057,7 +1058,7 @@ button.item:focus-visible {
 }
 
 /* ---------- Sign-off ----------
-   Plain handwriting, not a control. A faint sheet-coloured glow keeps it
+   Plain handwriting, not a control. A crisp sheet-coloured outline keeps it
    readable when an object slides under it. */
 
 .love {
@@ -1068,10 +1069,24 @@ button.item:focus-visible {
   line-height: 1.35;
   white-space: nowrap;
   color: #57514b;
+  /* A crisp sheet-coloured outline around the letters (no blur) */
   text-shadow:
-    0 0 4px var(--sheet),
-    0 0 8px var(--sheet),
-    0 0 12px var(--sheet);
+    2.5px 0 0 var(--sheet),
+    2.31px 0.96px 0 var(--sheet),
+    1.77px 1.77px 0 var(--sheet),
+    0.96px 2.31px 0 var(--sheet),
+    0 2.5px 0 var(--sheet),
+    -0.96px 2.31px 0 var(--sheet),
+    -1.77px 1.77px 0 var(--sheet),
+    -2.31px 0.96px 0 var(--sheet),
+    -2.5px 0 0 var(--sheet),
+    -2.31px -0.96px 0 var(--sheet),
+    -1.77px -1.77px 0 var(--sheet),
+    -0.96px -2.31px 0 var(--sheet),
+    0 -2.5px 0 var(--sheet),
+    0.96px -2.31px 0 var(--sheet),
+    1.77px -1.77px 0 var(--sheet),
+    2.31px -0.96px 0 var(--sheet);
 }
 
 /* ---------- Front door ----------
