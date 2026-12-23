@@ -1,5 +1,4 @@
 import { CHAPTER_IDS, isEmoji, isReacts, MAX_KINDS, type Reacts } from '../../2026/reacts'
-import { notifyReact } from '../_lib/discord'
 import { noStore, readBody, sharedDoc } from '../_lib/doc'
 
 /**
@@ -39,7 +38,5 @@ export async function POST(req: Request) {
     return { ...now, [chapter]: counts }
   })
   if (full) return new Response('Too many different emoji here', { status: 409 })
-  // Only new reactions; someone taking one back isn't news
-  if (on) await notifyReact(chapter, emoji, next[chapter]?.[emoji] ?? 1)
   return Response.json(next, noStore)
 }

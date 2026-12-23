@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto'
 import { MAX_NAME, MAX_TEXT, type Comment } from '../../2026/comments'
 import { CHAPTER_IDS } from '../../2026/reacts'
-import { notifyComment } from '../_lib/discord'
+import { tellSpuddy } from '../_lib/spuddy'
 import { noStore, readBody, sharedDoc } from '../_lib/doc'
 
 /**
@@ -67,7 +67,7 @@ export async function POST(req: Request) {
     return full ? now : { ...now, [chapter]: [...list, { ...comment, tokenHash: hash(token) }] }
   })
   if (full) return new Response('This chapter is full of comments', { status: 409 })
-  await notifyComment(chapter, name, text)
+  await tellSpuddy(chapter, name, text)
   return Response.json({ comment, token, all: strip(all) }, noStore)
 }
 
