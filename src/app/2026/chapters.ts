@@ -197,7 +197,7 @@ export const CHAPTERS: Chapter[] = [
       aspect: 656 / 168,
       alt: 'A pair of hickory drumsticks',
       narrow: { x: 40, y: 80, w: 52, r: -2 },
-      wide: { x: 67, y: 16.9, w: 23.5, r: -14 },
+      wide: { x: 70, y: 28.2, w: 23.5, r: -14 },
     },
   },
   {
@@ -287,7 +287,7 @@ export const CHAPTERS: Chapter[] = [
       aspect: 355 / 408,
       alt: 'Moon Japan guidebook',
       narrow: { x: -15.6, y: -14.3, w: 34, r: -12 },
-      wide: { x: 90.4, y: 8.6, w: 14, r: 10 },
+      wide: { x: 63.5, y: 8.7, w: 14, r: -15 },
     },
   },
   {
@@ -352,7 +352,7 @@ export const CHAPTERS: Chapter[] = [
       aspect: 1100 / 720,
       alt: 'Rascal curled up asleep with angel wings and a halo',
       narrow: { x: 83, y: 50, w: 42.5, r: -4 },
-      wide: { x: 87, y: -1, w: 19.5, r: -4 },
+      wide: { x: 91.7, y: 0.9, w: 19.5, r: -4 },
     },
   },
   {
