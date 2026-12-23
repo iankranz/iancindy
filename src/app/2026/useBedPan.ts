@@ -13,7 +13,7 @@ import { PINCH_EVENT } from './useBedDrag'
  * - It starts fitted to the screen's width; Recenter goes back there.
  * - You can't pan or zoom out past what's on the canvas: the furthest out
  *   shows everything, and the edges stop at the outermost object or bit
- *   of wire.
+ *   of wire (plus 10% room on each side on big screens).
  */
 
 const SLOP_PX = 8
@@ -21,6 +21,8 @@ const MAX_S = 2.5
 const GLIDE_MS = 450
 /** Room left around the outermost things, in screen pixels */
 const MARGIN = 16
+/** Big screens: extra room past the outermost things, as a share of their size per side */
+const DESKTOP_ROOM = 0.1
 // Things that handle their own taps and drags
 const IGNORE = '[data-drag], [data-no-pan], button, a, input, textarea, dialog'
 // Things a pinch shouldn't start from
@@ -73,6 +75,12 @@ export function useBedPan(canvasRef: React.RefObject<HTMLElement | null>) {
         box.r = Math.max(box.r, (e.right - c.left) / s)
         box.b = Math.max(box.b, (e.bottom - c.top) / s)
       })
+      // Big screens get breathing room: 20% more across and down (10% each side)
+      if (canvas.offsetWidth >= 700) {
+        const padX = (box.r - box.l) * DESKTOP_ROOM
+        const padY = (box.b - box.t) * DESKTOP_ROOM
+        box = { l: box.l - padX, t: box.t - padY, r: box.r + padX, b: box.b + padY }
+      }
     }
 
     // Smallest zoom shows everything
@@ -87,16 +95,25 @@ export function useBedPan(canvasRef: React.RefObject<HTMLElement | null>) {
      * everything already fits across (or down), it can slide about as long
      * as none of it goes off screen.
      */
-    const fit = (pos: number, screen: number, lo: number, hi: number, s: number) => {
+    const fit = (pos: number, screen: number, lo: number, hi: number, s: number, home: number | null) => {
       const a = MARGIN - lo * s
       const b = screen - MARGIN - hi * s
-      return Math.min(Math.max(a, b), Math.max(Math.min(a, b), pos))
+      // The starting view is always allowed, even if it's off-centre on the content
+      const ends = home === null ? [a, b] : [a, b, home]
+      return Math.min(Math.max(...ends), Math.max(Math.min(...ends), pos))
     }
 
     const clamp = (v: View): View => {
       const { w, h } = screenOf(canvas)
       const s = Math.min(MAX_S, Math.max(minScale(), v.s))
-      return { s, x: fit(v.x, w, box.l, box.r, s), y: fit(v.y, h, box.t, box.b, s) }
+      const home = homeView(canvas)
+      // At the starting zoom, the starting spot is always in bounds
+      const at = Math.abs(s - home.s) < 0.001
+      return {
+        s,
+        x: fit(v.x, w, box.l, box.r, s, at ? home.x : null),
+        y: fit(v.y, h, box.t, box.b, s, at ? home.y : null),
+      }
     }
     const isHome = (v: View) => {
       const home = homeView(canvas)
