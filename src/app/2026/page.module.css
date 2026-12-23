@@ -199,8 +199,9 @@ button.item:focus-visible {
   border-radius: 999px;
 }
 
-/* Bottom-right corner: the sign-off card, with Re-center / Make the bed
-   stacked above it in one card once something has moved */
+/* Bottom-right corner: the sign-off card, plus Re-center / Make the bed in
+   one card. Phones stack that card above the sign-off; big screens float it
+   bottom-center, side by side. The card and each button animate in and out. */
 .corner {
   position: fixed;
   right: max(16px, env(safe-area-inset-right));
@@ -221,9 +222,49 @@ button.item:focus-visible {
   background: #fff;
   border: 1px solid var(--ink);
   border-radius: 18px;
+  transform-origin: bottom center;
+  transition:
+    opacity 220ms ease,
+    transform 320ms cubic-bezier(0.3, 1.3, 0.5, 1),
+    visibility 0s;
+}
+
+.actions[data-hidden] {
+  opacity: 0;
+  transform: translateY(12px) scale(0.92);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 180ms ease,
+    transform 220ms ease-in,
+    visibility 0s 220ms;
+}
+
+/* Each button folds open or shut (rows on phones, columns on big screens) */
+.slot {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows 300ms cubic-bezier(0.3, 1, 0.5, 1),
+    grid-template-columns 300ms cubic-bezier(0.3, 1, 0.5, 1),
+    opacity 200ms ease;
+}
+
+.slot[data-hidden] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+.slotInner {
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .action {
+  display: block;
+  width: 100%;
   min-height: 44px;
   padding: 0 16px;
   border: 0;
@@ -235,7 +276,8 @@ button.item:focus-visible {
   -webkit-tap-highlight-color: transparent;
 }
 
-.action + .action {
+/* The hairline between the two, only while both are showing */
+.slot:not([data-hidden]) + .slot:not([data-hidden]) .action {
   border-top: 1px solid var(--ink);
 }
 
@@ -252,6 +294,46 @@ button.item:focus-visible {
 .action:focus-visible {
   outline: 3px solid #1d4fd8;
   outline-offset: -3px;
+}
+
+/* Big screens: bottom-center, side by side, away from the sign-off */
+@media (min-width: 700px) {
+  .actions {
+    position: fixed;
+    left: 50%;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    translate: -50% 0;
+    flex-direction: row;
+    border-radius: 22px;
+  }
+
+  .slot {
+    grid-template-rows: 1fr;
+    grid-template-columns: 1fr;
+  }
+
+  .slot[data-hidden] {
+    grid-template-rows: 1fr;
+    grid-template-columns: 0fr;
+  }
+
+  .action {
+    padding: 0 18px;
+    font-size: 14px;
+  }
+
+  .slot:not([data-hidden]) + .slot:not([data-hidden]) .action {
+    border-top: 0;
+    border-left: 1px solid var(--ink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .actions,
+  .actions[data-hidden],
+  .slot {
+    transition: none;
+  }
 }
 
 /* ---------- Chapter sheet ----------

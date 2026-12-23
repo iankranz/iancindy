@@ -122,6 +122,9 @@ export default function DuvetRecap({ heading, signoff }: { heading: ReactNode; s
     if (editing) e.preventDefault()
   }
 
+  const showRecenter = pan.moved
+  const showMakeBed = !editing && drag.hasMoves
+
   return (
     <>
       <div ref={canvasRef} className={styles.canvas} data-layout={forced ?? undefined}>
@@ -208,22 +211,26 @@ export default function DuvetRecap({ heading, signoff }: { heading: ReactNode; s
           replace={drag.replace}
         />
       )}
-      {/* Bottom-right corner: the buttons stack above the sign-off, only when needed */}
+      {/* Bottom-right corner: the sign-off, with Re-center / Make the bed in one card.
+          Phones stack the card above the sign-off; big screens float it bottom-center.
+          Both stay mounted so they can animate in and out. */}
       <div className={styles.corner}>
-        {(pan.moved || (!editing && drag.hasMoves)) && (
-          <div className={styles.actions}>
-            {pan.moved && (
+        <div className={styles.actions} data-hidden={!(showRecenter || showMakeBed) || undefined}>
+          <div className={styles.slot} data-hidden={!showRecenter || undefined} inert={!showRecenter}>
+            <div className={styles.slotInner}>
               <button type="button" className={styles.action} onClick={pan.recenter}>
                 Re-center
               </button>
-            )}
-            {!editing && drag.hasMoves && (
+            </div>
+          </div>
+          <div className={styles.slot} data-hidden={!showMakeBed || undefined} inert={!showMakeBed}>
+            <div className={styles.slotInner}>
               <button type="button" className={styles.action} onClick={makeBed}>
                 Make the bed
               </button>
-            )}
+            </div>
           </div>
-        )}
+        </div>
         {signoff}
       </div>
       <ChapterSheet
