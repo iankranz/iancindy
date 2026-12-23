@@ -59,11 +59,8 @@ export default function Holiday2026() {
             </p>
           </header>
         }
+        signoff={<p className={styles.love}>Love, Ian &amp; Cindy</p>}
       />
-
-      <footer className={styles.footer}>
-        <p className={styles.love}>Love, Ian &amp; Cindy</p>
-      </footer>
     </main>
   )
 }

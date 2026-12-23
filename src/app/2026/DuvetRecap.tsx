@@ -80,8 +80,8 @@ function useEditing() {
 
 const TIDY_MS = 700
 
-/** The canvas: the heading (passed in) and the bed, plus the fixed buttons and dialogs. */
-export default function DuvetRecap({ heading }: { heading: ReactNode }) {
+/** The canvas: the heading (passed in) and the bed, plus the sign-off corner and dialogs. */
+export default function DuvetRecap({ heading, signoff }: { heading: ReactNode; signoff: ReactNode }) {
   const [open, setOpen] = useState<{ id: string; dir?: 'next' | 'prev' } | null>(null)
   const [pastCard, setPastCard] = useState<BedLink | null>(null)
   const [tidying, setTidying] = useState(false)
@@ -121,6 +121,9 @@ export default function DuvetRecap({ heading }: { heading: ReactNode }) {
   const guard = (e: React.MouseEvent) => {
     if (editing) e.preventDefault()
   }
+
+  const showRecenter = pan.moved
+  const showMakeBed = !editing && drag.hasMoves
 
   return (
     <>
@@ -208,21 +211,27 @@ export default function DuvetRecap({ heading }: { heading: ReactNode }) {
           replace={drag.replace}
         />
       )}
-      <div className={styles.tidy}>
-        {pan.moved && (
-          <button type="button" className={styles.tidyButton} onClick={pan.recenter}>
-            Re-center
-          </button>
-        )}
-        {!editing && drag.hasMoves && (
-          <button
-            type="button"
-            className={styles.tidyButton}
-            onClick={makeBed}
-          >
-            Make the bed
-          </button>
-        )}
+      {/* Bottom-right corner: the sign-off, with Re-center / Make the bed in one card.
+          Phones stack the card above the sign-off; big screens float it bottom-center.
+          Both stay mounted so they can animate in and out. */}
+      <div className={styles.corner}>
+        <div className={styles.actions} data-hidden={!(showRecenter || showMakeBed) || undefined}>
+          <div className={styles.slot} data-hidden={!showRecenter || undefined} inert={!showRecenter}>
+            <div className={styles.slotInner}>
+              <button type="button" className={styles.action} onClick={pan.recenter}>
+                Re-center
+              </button>
+            </div>
+          </div>
+          <div className={styles.slot} data-hidden={!showMakeBed || undefined} inert={!showMakeBed}>
+            <div className={styles.slotInner}>
+              <button type="button" className={styles.action} onClick={makeBed}>
+                Make the bed
+              </button>
+            </div>
+          </div>
+        </div>
+        {signoff}
       </div>
       <ChapterSheet
         chapter={chapter}
