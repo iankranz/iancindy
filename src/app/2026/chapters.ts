@@ -122,7 +122,7 @@ export const CHAPTERS: Chapter[] = [
     title: 'Kilimanjaro',
     label: 'Kilimanjaro',
     when: 'October',
-    caption: 'Cindy climbed Kilimanjaro with a group of friends (in honor of Christina and Philip’s engagement). Bucket list moment!!',
+    caption: 'Cindy climbed Kilimanjaro with a group of friends (in honor of Christina and Philip’s engagement and upcoming marriage). Bucket list moment!!',
     photos: [
       { src: `${PH}/kilimanjaro/03.webp`, alt: 'The group at the Uhuru Peak sign' },
       { src: `${PH}/kilimanjaro/02.webp`, alt: 'Cindy above the clouds at sunrise' },
