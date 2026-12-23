@@ -9,6 +9,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from 'react'
+import LightSwitch from './LightSwitch'
 import {
   BED_HEIGHT,
   CHAPTERS,
@@ -214,6 +215,7 @@ export default function DuvetRecap({ heading, signoff }: { heading: ReactNode; s
       {/* Bottom-right corner: the sign-off, with Re-center / Make the bed in one card.
           Phones stack the card above the sign-off; big screens float it bottom-center.
           Both stay mounted so they can animate in and out. */}
+      <LightSwitch />
       <div className={styles.corner}>
         <div className={styles.actions} data-hidden={!(showRecenter || showMakeBed) || undefined}>
           <div className={styles.slot} data-hidden={!showRecenter || undefined} inert={!showRecenter}>

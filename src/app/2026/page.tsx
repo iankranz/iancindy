@@ -47,10 +47,10 @@ function StretchedWord({ word, className }: { word: string; className: string })
 export default function Holiday2026() {
   return (
     <main className={`${styles.page} ${anybody.variable} ${shantell.variable}`}>
-      {/* Dark mode mockup: follow the device, or force with ?theme=dark / ?theme=light */}
+      {/* Light or dark: ?theme=, else the light switch's choice this visit, else the device */}
       <script
         dangerouslySetInnerHTML={{
-          __html: `(function(){var t=new URLSearchParams(location.search).get('theme');if(t!=='dark'&&t!=='light'){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t})()`,
+          __html: `(function(){var t=new URLSearchParams(location.search).get('theme');if(t!=='dark'&&t!=='light'){try{t=sessionStorage.getItem('theme-2026')}catch(e){}}if(t!=='dark'&&t!=='light'){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t})()`,
         }}
       />
       <FrontDoor />
