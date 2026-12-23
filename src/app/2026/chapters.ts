@@ -339,7 +339,7 @@ export const CHAPTERS: Chapter[] = [
     title: 'Rascal',
     label: 'Rascal',
     when: null,
-    caption: null,
+    caption: 'This year Ian’s family cat, Rascal, passed away at the age of 18 years. Though sad to lose such a great cat, the Kranz family is happy to have so many fond memories (and cute photos!) of Rascal throughout the years.',
     photos: [
       { src: `${PH}/rascal/01.webp`, alt: 'Rascal, a brown tabby, lounging on a fleece blanket on the couch next to a yellow banana toy' },
       { src: `${PH}/rascal/02.webp`, alt: 'Ian cradling Rascal in the basement' },
