@@ -1838,23 +1838,23 @@ button.item:focus-visible {
    one (see the script in page.tsx, which sets html[data-theme]). */
 
 :global(html[data-theme='dark']) .page {
-  --red: #ff5a4a;
+  --red: #bd0614;
   --ink: #ece7de;
-  --sheet: #171b26;
-  --grid: #252b3a;
-  --panel: #232836;
-  --line: #3a4152;
+  --sheet: #11141c;
+  --grid: #1e2330;
+  --panel: #1b1f29;
+  --line: #333a4a;
   --muted: #a29d94;
   color-scheme: dark;
 }
 
 /* The heading: a touch of glow, like it's lit by the strand */
 :global(html[data-theme='dark']) .year {
-  filter: drop-shadow(0 0 18px rgba(255, 90, 74, 0.25));
+  filter: drop-shadow(0 0 18px rgba(189, 6, 20, 0.35));
 }
 
 :global(html[data-theme='dark']) .label {
-  background: rgba(23, 27, 38, 0.85);
+  background: rgba(17, 20, 28, 0.85);
 }
 
 :global(html[data-theme='dark']) .item[data-lifted] .cutout {
@@ -1895,7 +1895,7 @@ button.item:focus-visible {
 :global(html[data-theme='dark']) .action {
   --key-edge: #0e1118;
   border-color: #4a5060;
-  background: #2a2f3c;
+  background: #22262f;
   color: #ddd6ca;
   box-shadow:
     0 3px 0 var(--key-edge),
@@ -1910,7 +1910,7 @@ button.item:focus-visible {
 
 @media (hover: hover) {
   :global(html[data-theme='dark']) .action:hover {
-    background: #313748;
+    background: #2a2e39;
   }
 }
 
@@ -1947,11 +1947,11 @@ button.item:focus-visible {
 }
 
 :global(html[data-theme='dark']) .react[aria-pressed='true'] {
-  background: #3a2326;
+  background: #331d20;
 }
 
 :global(html[data-theme='dark']) .pickerGrid button:focus-visible {
-  background: #2f3545;
+  background: #282d3a;
 }
 
 :global(html[data-theme='dark']) .comments {
@@ -1967,7 +1967,7 @@ button.item:focus-visible {
 }
 
 :global(html[data-theme='dark']) .tidbit {
-  background: #2e2a1c;
+  background: #272317;
   border-color: #5a4e28;
 }
 
@@ -1983,13 +1983,13 @@ button.item:focus-visible {
 }
 
 :global(html[data-theme='dark']) .lightboxNav {
-  background: rgba(35, 40, 54, 0.92);
+  background: rgba(27, 31, 41, 0.92);
   color: var(--ink);
 }
 
 /* Front door: stays dark behind the flipbook; the welcome box goes navy */
 :global(html[data-theme='dark']) .door {
-  background: #0b0d12;
+  background: #08090d;
 }
 
 :global(html[data-theme='dark']) .doorPanel {
@@ -1998,7 +1998,7 @@ button.item:focus-visible {
 }
 
 :global(html[data-theme='dark']) .doorButton:focus-visible {
-  box-shadow: 0 0 0 6px #0b0d12;
+  box-shadow: 0 0 0 6px #08090d;
 }
 
 /* A faint moonlit rim so dark objects (Rascal, the gloves) don't sink into the navy */
