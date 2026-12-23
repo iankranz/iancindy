@@ -3,10 +3,10 @@ import { CHAPTERS } from '../../2026/chapters'
 /**
  * Tells our Discord about new 2026 comments and reacts through Spuddy,
  * Ian's bot. Its /xmas/message route takes { name, message } (both
- * required) and posts
- *   New xmas comment from ${name}. "${message}"
+ * required, though only message is shown) and posts
+ *   New activity in 2026: ${message}
  * without saving anything, so nothing shows up on the old /2023 card
- * (unlike /xmas/comment). The lines below are worded for that template.
+ * (unlike /xmas/comment).
  *
  * Only the live site sends; previews and local dev don't (unless
  * SPUDDY_TEST_URL points them at a stand-in server). A slow or failed
@@ -39,10 +39,10 @@ async function send(name: string, message: string) {
   }
 }
 
-// New xmas comment from Aunt Jo on Ski season. "so cute!!"
+// New activity in 2026: Aunt Jo commented on Ski season: "so cute!!"
 export const tellSpuddyComment = (chapter: string, name: string, text: string) =>
-  send(`${tame(name, 60)} on ${titleOf(chapter)}`, tame(text, 300))
+  send(tame(name, 60), `${tame(name, 60)} commented on ${titleOf(chapter)}: "${tame(text, 300)}"`)
 
-// New xmas comment from someone on Coby. "❤️ react (3 now)"
+// New activity in 2026: ❤️ react on Coby (3 now)
 export const tellSpuddyReact = (chapter: string, emoji: string, count: number) =>
-  send(`someone on ${titleOf(chapter)}`, `${emoji} react${count > 1 ? ` (${count} now)` : ''}`)
+  send('someone', `${emoji} react on ${titleOf(chapter)}${count > 1 ? ` (${count} now)` : ''}`)
