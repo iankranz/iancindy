@@ -2,23 +2,19 @@ import { CHAPTERS } from '../../2026/chapters'
 
 /**
  * Tells our Discord about new 2026 comments and reacts through Spuddy,
- * Ian's bot, using the 2024 quiz endpoint. Spuddy posts
- *   "Someone just finished the holiday quiz and got: <result>"
- * with `result` exactly as sent, so each line below is worded to read
- * after that prefix. (Not the 2023 comment endpoint: that one also shows
- * up in the old /2023 card's comment list.)
- *
- * If Ian adds a 2026 endpoint, change SPUDDY_URL and payload() only.
+ * Ian's bot. Its /xmas/message route takes { name, message } (both
+ * required) and posts
+ *   New xmas comment from ${name}. "${message}"
+ * without saving anything, so nothing shows up on the old /2023 card
+ * (unlike /xmas/comment). The lines below are worded for that template.
  *
  * Only the live site sends; previews and local dev don't (unless
  * SPUDDY_TEST_URL points them at a stand-in server). A slow or failed
  * Spuddy never breaks the visitor's comment or react.
  */
 
-const SPUDDY_URL = 'https://hash.spudlocker.com/xmas/quiz'
+const SPUDDY_URL = 'https://hash.spudlocker.com/xmas/message'
 const TIMEOUT_MS = 2500
-
-const payload = (line: string) => ({ result: line, answers: [] })
 
 const titleOf = (chapter: string) => CHAPTERS.find((c) => c.id === chapter)?.title ?? chapter
 
@@ -28,13 +24,13 @@ const tame = (s: string, max: number) => {
   return (flat.length > max ? `${flat.slice(0, max - 1)}…` : flat).replace(/@/g, '@\u200b')
 }
 
-async function send(line: string) {
+async function send(name: string, message: string) {
   if (process.env.CONTEXT !== 'production' && !process.env.SPUDDY_TEST_URL) return
   try {
     const res = await fetch(process.env.SPUDDY_TEST_URL || SPUDDY_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload(line)),
+      body: JSON.stringify({ name, message }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     })
     if (!res.ok) console.error('spuddy', res.status, await res.text().catch(() => ''))
@@ -43,10 +39,10 @@ async function send(line: string) {
   }
 }
 
-// "Someone just finished the holiday quiz and got: 💬 a comment from Aunt Jo on Ski season (2026 card): “so cute!!”"
+// New xmas comment from Aunt Jo on Ski season. "so cute!!"
 export const tellSpuddyComment = (chapter: string, name: string, text: string) =>
-  send(`💬 a comment from ${tame(name, 60)} on ${titleOf(chapter)} (2026 card): “${tame(text, 300)}”`)
+  send(`${tame(name, 60)} on ${titleOf(chapter)}`, tame(text, 300))
 
-// "Someone just finished the holiday quiz and got: a ❤️ react on Coby (2026 card, 3 now)"
+// New xmas comment from someone on Coby. "❤️ react (3 now)"
 export const tellSpuddyReact = (chapter: string, emoji: string, count: number) =>
-  send(`a ${emoji} react on ${titleOf(chapter)} (2026 card${count > 1 ? `, ${count} now` : ''})`)
+  send(`someone on ${titleOf(chapter)}`, `${emoji} react${count > 1 ? ` (${count} now)` : ''}`)
