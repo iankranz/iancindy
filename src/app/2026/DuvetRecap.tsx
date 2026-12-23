@@ -80,8 +80,8 @@ function useEditing() {
 
 const TIDY_MS = 700
 
-/** The canvas: the heading (passed in) and the bed, plus the fixed buttons and dialogs. */
-export default function DuvetRecap({ heading }: { heading: ReactNode }) {
+/** The canvas: the heading (passed in) and the bed, plus the sign-off corner and dialogs. */
+export default function DuvetRecap({ heading, signoff }: { heading: ReactNode; signoff: ReactNode }) {
   const [open, setOpen] = useState<{ id: string; dir?: 'next' | 'prev' } | null>(null)
   const [pastCard, setPastCard] = useState<BedLink | null>(null)
   const [tidying, setTidying] = useState(false)
@@ -208,21 +208,23 @@ export default function DuvetRecap({ heading }: { heading: ReactNode }) {
           replace={drag.replace}
         />
       )}
-      <div className={styles.tidy}>
-        {pan.moved && (
-          <button type="button" className={styles.tidyButton} onClick={pan.recenter}>
-            Re-center
-          </button>
+      {/* Bottom-right corner: the buttons stack above the sign-off, only when needed */}
+      <div className={styles.corner}>
+        {(pan.moved || (!editing && drag.hasMoves)) && (
+          <div className={styles.actions}>
+            {pan.moved && (
+              <button type="button" className={styles.action} onClick={pan.recenter}>
+                Re-center
+              </button>
+            )}
+            {!editing && drag.hasMoves && (
+              <button type="button" className={styles.action} onClick={makeBed}>
+                Make the bed
+              </button>
+            )}
+          </div>
         )}
-        {!editing && drag.hasMoves && (
-          <button
-            type="button"
-            className={styles.tidyButton}
-            onClick={makeBed}
-          >
-            Make the bed
-          </button>
-        )}
+        {signoff}
       </div>
       <ChapterSheet
         chapter={chapter}
