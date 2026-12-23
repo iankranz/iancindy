@@ -349,10 +349,10 @@ export const CHAPTERS: Chapter[] = [
     photoSlots: 0,
     object: {
       src: `${OBJ}/rascal.webp`,
-      aspect: 1100 / 720,
+      aspect: 1100 / 583,
       alt: 'Rascal curled up asleep with angel wings and a halo',
-      narrow: { x: 40.4, y: 34.5, w: 42.5, r: -4 },
-      wide: { x: 91.7, y: 0.9, w: 19.5, r: -4 },
+      narrow: { x: 40.4, y: 39.8, w: 42.5, r: -4 },
+      wide: { x: 91.7, y: 3.3, w: 19.5, r: -4 },
     },
   },
   {
