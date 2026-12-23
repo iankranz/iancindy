@@ -228,8 +228,9 @@ export default function DuvetRecap({ heading }: { heading: ReactNode }) {
         chapter={chapter}
         dir={open?.dir}
         onClose={useCallback(() => setOpen(null), [])}
-        prev={index > 0 ? CHAPTERS[index - 1] : undefined}
-        next={index < CHAPTERS.length - 1 ? CHAPTERS[index + 1] : undefined}
+        // Arrows loop: the first chapter's back arrow goes to the last, and vice versa
+        prev={index >= 0 ? CHAPTERS[(index - 1 + CHAPTERS.length) % CHAPTERS.length] : undefined}
+        next={index >= 0 ? CHAPTERS[(index + 1) % CHAPTERS.length] : undefined}
         onGo={(id, dir) => setOpen({ id, dir })}
       />
       <PastCardSheet card={pastCard} onClose={useCallback(() => setPastCard(null), [])} />
