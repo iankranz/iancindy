@@ -43,5 +43,6 @@ async function send(name: string, message: string) {
 export const tellSpuddyComment = (name: string, text: string) =>
   send(tame(name, 60), `“${tame(text, 300)}” –${tame(name, 60)}`)
 
-// New activity in 2026: ⭐ react on Coby
-export const tellSpuddyReact = (chapter: string, emoji: string) => send('someone', `${emoji} react on ${titleOf(chapter)}`)
+// New activity in 2026: ⭐ react on Coby (3 now)
+export const tellSpuddyReact = (chapter: string, emoji: string, count: number) =>
+  send('someone', `${emoji} react on ${titleOf(chapter)}${count > 1 ? ` (${count} now)` : ''}`)
