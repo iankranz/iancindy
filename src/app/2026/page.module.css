@@ -1831,3 +1831,177 @@ button.item:focus-visible {
 .canvas[data-layout='narrow'] .wire path {
   stroke-width: 1.1px;
 }
+
+/* ---------- Dark mode (mockup) ----------
+   "Lights out": the duvet goes midnight navy and the string lights glow.
+   On when the device is in dark mode; ?theme=dark / ?theme=light forces
+   one (see the script in page.tsx, which sets html[data-theme]). */
+
+:global(html[data-theme='dark']) .page {
+  --red: #ff5a4a;
+  --ink: #ece7de;
+  --sheet: #171b26;
+  --grid: #252b3a;
+  --panel: #232836;
+  --line: #3a4152;
+  --muted: #a29d94;
+  color-scheme: dark;
+}
+
+/* The heading: a touch of glow, like it's lit by the strand */
+:global(html[data-theme='dark']) .year {
+  filter: drop-shadow(0 0 18px rgba(255, 90, 74, 0.25));
+}
+
+:global(html[data-theme='dark']) .label {
+  background: rgba(23, 27, 38, 0.85);
+}
+
+:global(html[data-theme='dark']) .item[data-lifted] .cutout {
+  filter: drop-shadow(0 18px 16px rgba(0, 0, 0, 0.6));
+}
+
+/* String lights: lighter wire so it reads on navy, and much bigger glows */
+:global(html[data-theme='dark']) .wire path {
+  stroke: #3f6b48;
+  filter: drop-shadow(0 1.5px 1px rgba(0, 0, 0, 0.6));
+}
+
+:global(html[data-theme='dark']) .wire circle {
+  fill: #3f6b48;
+}
+
+:global(html[data-theme='dark']) .socket {
+  background: linear-gradient(90deg, #22402b, #4a7a54 45%, #22402b);
+}
+
+:global(html[data-theme='dark']) .bulb {
+  filter: none;
+}
+
+:global(html[data-theme='dark']) .glass {
+  opacity: 0.6;
+}
+
+:global(html[data-theme='dark']) .bulb[data-on] .glass {
+  opacity: 1;
+  box-shadow:
+    0 0 calc(var(--w) * 0.6) calc(var(--w) * 0.2) color-mix(in srgb, var(--c) 85%, transparent),
+    0 0 calc(var(--w) * 2.2) calc(var(--w) * 0.8) color-mix(in srgb, var(--c) 40%, transparent),
+    0 0 calc(var(--w) * 5) calc(var(--w) * 1.6) color-mix(in srgb, var(--c) 16%, transparent);
+}
+
+/* Keys: warm charcoal instead of warm gray */
+:global(html[data-theme='dark']) .action {
+  --key-edge: #0e1118;
+  border-color: #4a5060;
+  background: #2a2f3c;
+  color: #ddd6ca;
+  box-shadow:
+    0 3px 0 var(--key-edge),
+    0 6px 16px rgba(0, 0, 0, 0.45);
+}
+
+:global(html[data-theme='dark']) .action:active {
+  box-shadow:
+    0 1px 0 var(--key-edge),
+    0 3px 8px rgba(0, 0, 0, 0.45);
+}
+
+@media (hover: hover) {
+  :global(html[data-theme='dark']) .action:hover {
+    background: #313748;
+  }
+}
+
+/* The sign-off keeps its sheet-coloured outline (now navy) */
+:global(html[data-theme='dark']) .love {
+  color: #cfc7ba;
+}
+
+/* Chapter sheet and its parts */
+:global(html[data-theme='dark']) .sheet,
+:global(html[data-theme='dark']) .sheetNav button,
+:global(html[data-theme='dark']) .picker,
+:global(html[data-theme='dark']) .react,
+:global(html[data-theme='dark']) .commentForm input {
+  background: var(--panel);
+  color: var(--ink);
+}
+
+:global(html[data-theme='dark']) .sheet::backdrop,
+:global(html[data-theme='dark']) .cardSheet::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+:global(html[data-theme='dark']) .react,
+:global(html[data-theme='dark']) .picker,
+:global(html[data-theme='dark']) .pickerType input,
+:global(html[data-theme='dark']) .commentForm input {
+  border-color: var(--line);
+}
+
+:global(html[data-theme='dark']) .pickerType input {
+  background: var(--sheet);
+  color: var(--ink);
+}
+
+:global(html[data-theme='dark']) .react[aria-pressed='true'] {
+  background: #3a2326;
+}
+
+:global(html[data-theme='dark']) .pickerGrid button:focus-visible {
+  background: #2f3545;
+}
+
+:global(html[data-theme='dark']) .comments {
+  border-top-color: var(--line);
+}
+
+:global(html[data-theme='dark']) .when,
+:global(html[data-theme='dark']) .reactPlus,
+:global(html[data-theme='dark']) .reactNote,
+:global(html[data-theme='dark']) .commentHead span,
+:global(html[data-theme='dark']) .commentDelete {
+  color: var(--muted);
+}
+
+:global(html[data-theme='dark']) .tidbit {
+  background: #2e2a1c;
+  border-color: #5a4e28;
+}
+
+:global(html[data-theme='dark']) .grabber,
+:global(html[data-theme='dark']) .dotOn::after {
+  background: #4a5060;
+}
+
+/* Photo groups keep a white polaroid edge, dimmed so it doesn't glare */
+:global(html[data-theme='dark']) .slideGroup {
+  background: #e8e4dc;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+:global(html[data-theme='dark']) .lightboxNav {
+  background: rgba(35, 40, 54, 0.92);
+  color: var(--ink);
+}
+
+/* Front door: stays dark behind the flipbook; the welcome box goes navy */
+:global(html[data-theme='dark']) .door {
+  background: #0b0d12;
+}
+
+:global(html[data-theme='dark']) .doorPanel {
+  background: var(--panel);
+  color: var(--ink);
+}
+
+:global(html[data-theme='dark']) .doorButton:focus-visible {
+  box-shadow: 0 0 0 6px #0b0d12;
+}
+
+/* A faint moonlit rim so dark objects (Rascal, the gloves) don't sink into the navy */
+:global(html[data-theme='dark']) .cutout {
+  filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.35)) drop-shadow(0 0 10px rgba(180, 200, 255, 0.08));
+}

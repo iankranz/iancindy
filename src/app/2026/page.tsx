@@ -27,7 +27,10 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#f6f5f2',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f6f5f2' },
+    { media: '(prefers-color-scheme: dark)', color: '#171b26' },
+  ],
 }
 
 /** A word stretched to exactly fill its box. */
@@ -44,6 +47,12 @@ function StretchedWord({ word, className }: { word: string; className: string })
 export default function Holiday2026() {
   return (
     <main className={`${styles.page} ${anybody.variable} ${shantell.variable}`}>
+      {/* Dark mode mockup: follow the device, or force with ?theme=dark / ?theme=light */}
+      <script
+        dangerouslySetInnerHTML={{
+          __html: `(function(){var t=new URLSearchParams(location.search).get('theme');if(t!=='dark'&&t!=='light'){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t})()`,
+        }}
+      />
       <FrontDoor />
 
       <DuvetRecap
