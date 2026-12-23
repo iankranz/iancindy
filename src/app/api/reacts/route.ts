@@ -40,6 +40,6 @@ export async function POST(req: Request) {
   })
   if (full) return new Response('Too many different emoji here', { status: 409 })
   // Only new reactions; someone taking one back isn't news
-  if (on) await tellSpuddyReact(chapter, emoji, next[chapter]?.[emoji] ?? 1)
+  if (on) await tellSpuddyReact(chapter, emoji)
   return Response.json(next, noStore)
 }
