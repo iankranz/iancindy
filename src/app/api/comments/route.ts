@@ -67,7 +67,7 @@ export async function POST(req: Request) {
     return full ? now : { ...now, [chapter]: [...list, { ...comment, tokenHash: hash(token) }] }
   })
   if (full) return new Response('This chapter is full of comments', { status: 409 })
-  await tellSpuddyComment(chapter, name, text)
+  await tellSpuddyComment(req, chapter, name, text)
   return Response.json({ comment, token, all: strip(all) }, noStore)
 }
 
