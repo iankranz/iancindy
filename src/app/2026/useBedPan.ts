@@ -11,16 +11,18 @@ import { PINCH_EVENT } from './useBedDrag'
  * - Drag any empty spot, or use a trackpad / mouse wheel, to pan.
  * - Pinch with two fingers, pinch on a trackpad, or ctrl + wheel to zoom.
  * - It starts fitted to the screen's width; Recenter goes back there.
- * - On phones you can't pan or zoom out past what's on the canvas: the
- *   furthest out shows everything, and the edges stop at the outermost
- *   object or bit of wire. Bigger screens get more slack.
+ * - You can't pan or zoom out past what's on the canvas: the furthest out
+ *   shows everything, and the edges stop at the outermost object or bit
+ *   of wire (plus 10% room on each side on big screens).
  */
 
 const SLOP_PX = 8
 const MAX_S = 2.5
 const GLIDE_MS = 450
-/** Phones: room left around the outermost things, in screen pixels */
-const PHONE_MARGIN = 16
+/** Room left around the outermost things, in screen pixels */
+const MARGIN = 16
+/** Big screens: extra room past the outermost things, as a share of their size per side */
+const DESKTOP_ROOM = 0.1
 // Things that handle their own taps and drags
 const IGNORE = '[data-drag], [data-no-pan], button, a, input, textarea, dialog'
 // Things a pinch shouldn't start from
@@ -73,40 +75,44 @@ export function useBedPan(canvasRef: React.RefObject<HTMLElement | null>) {
         box.r = Math.max(box.r, (e.right - c.left) / s)
         box.b = Math.max(box.b, (e.bottom - c.top) / s)
       })
+      // Big screens get breathing room: 20% more across and down (10% each side)
+      if (canvas.offsetWidth >= 700) {
+        const padX = (box.r - box.l) * DESKTOP_ROOM
+        const padY = (box.b - box.t) * DESKTOP_ROOM
+        box = { l: box.l - padX, t: box.t - padY, r: box.r + padX, b: box.b + padY }
+      }
     }
 
-    // The phone canvas is 400px wide; big screens' is 1200px
-    const phone = () => canvas.offsetWidth < 700
-
-    // Smallest zoom shows everything (with room around it on big screens)
+    // Smallest zoom shows everything
     const minScale = () => {
       const { w, h } = screenOf(canvas)
-      if (phone()) {
-        const m = 2 * PHONE_MARGIN
-        return Math.min(homeView(canvas).s, (w - m) / (box.r - box.l), (h - m) / (box.b - box.t))
-      }
-      return Math.min(homeView(canvas).s, h / (box.b - box.t), w / (box.r - box.l)) * 0.8
+      const m = 2 * MARGIN
+      return Math.min(homeView(canvas).s, (w - m) / (box.r - box.l), (h - m) / (box.b - box.t))
     }
 
     /**
-     * Phones: keep the screen's edges from going past what's on the canvas.
-     * Where everything fits across (or down), centre it instead.
+     * Keep the screen's edges from going past what's on the canvas. Where
+     * everything already fits across (or down), it can slide about as long
+     * as none of it goes off screen.
      */
-    const fit = (pos: number, screen: number, lo: number, hi: number, s: number) => {
-      const m = PHONE_MARGIN
-      if ((hi - lo) * s + 2 * m <= screen) return (screen - (lo + hi) * s) / 2
-      return Math.min(m - lo * s, Math.max(screen - m - hi * s, pos))
+    const fit = (pos: number, screen: number, lo: number, hi: number, s: number, home: number | null) => {
+      const a = MARGIN - lo * s
+      const b = screen - MARGIN - hi * s
+      // The starting view is always allowed, even if it's off-centre on the content
+      const ends = home === null ? [a, b] : [a, b, home]
+      return Math.min(Math.max(...ends), Math.max(Math.min(...ends), pos))
     }
 
-    // Big screens: keep the middle of the screen somewhere on the canvas
     const clamp = (v: View): View => {
       const { w, h } = screenOf(canvas)
       const s = Math.min(MAX_S, Math.max(minScale(), v.s))
-      if (phone()) return { s, x: fit(v.x, w, box.l, box.r, s), y: fit(v.y, h, box.t, box.b, s) }
+      const home = homeView(canvas)
+      // At the starting zoom, the starting spot is always in bounds
+      const at = Math.abs(s - home.s) < 0.001
       return {
         s,
-        x: Math.min(w / 2 - box.l * s, Math.max(w / 2 - box.r * s, v.x)),
-        y: Math.min(h / 2 - box.t * s, Math.max(h / 2 - box.b * s, v.y)),
+        x: fit(v.x, w, box.l, box.r, s, at ? home.x : null),
+        y: fit(v.y, h, box.t, box.b, s, at ? home.y : null),
       }
     }
     const isHome = (v: View) => {
