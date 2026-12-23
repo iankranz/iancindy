@@ -9,14 +9,13 @@ import styles from './report.module.css'
 /**
  * Every react and comment on the 2026 card, grouped by chapter, plus the
  * latest comments across the whole card. Reads the same public endpoints the
- * card does and refreshes itself. A browser that has opened
+ * card does, once when the page loads. A browser that has opened
  * /2026#admin=<COMMENTS_ADMIN_KEY> can delete comments from here.
  *
  * Reacts are stored as counts only, so there's no who or when for them.
  */
 
 const ADMIN_KEY = 'holiday2026:admin-key'
-const POLL_MS = 30000
 
 type Sort = 'card' | 'activity'
 
@@ -43,7 +42,6 @@ export default function Report() {
   const [adminKey, setAdminKey] = useState<string | null>(null)
 
   const refresh = useCallback(async () => {
-    if (document.hidden) return
     try {
       const [rRes, cRes] = await Promise.all([
         fetch('/api/reacts', { cache: 'no-store' }),
@@ -79,15 +77,8 @@ export default function Report() {
   }, [])
 
   useEffect(() => {
-    const first = setTimeout(refresh, 0)
-    const t = setInterval(refresh, POLL_MS)
-    const onShow = () => refresh()
-    document.addEventListener('visibilitychange', onShow)
-    return () => {
-      clearTimeout(first)
-      clearInterval(t)
-      document.removeEventListener('visibilitychange', onShow)
-    }
+    const t = setTimeout(refresh, 0)
+    return () => clearTimeout(t)
   }, [refresh])
 
   const remove = async (chapter: string, c: Comment) => {
@@ -126,7 +117,7 @@ export default function Report() {
       <header className={styles.header}>
         <h1>2026 reacts &amp; comments</h1>
         <p className={styles.sub}>
-          {loaded ? `Updated ${now ? when(now) : ''} · refreshes every 30s` : error ? 'Couldn’t load. Retrying…' : 'Loading…'}
+          {loaded ? `As of ${now ? when(now) : ''} · reload for the latest` : error ? 'Couldn’t load. Try reloading.' : 'Loading…'}
           {adminKey && ' · you can delete comments here'}
         </p>
       </header>
