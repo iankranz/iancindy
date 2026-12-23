@@ -3,10 +3,9 @@ import { CHAPTERS } from '../../2026/chapters'
 /**
  * Tells us in Discord when someone comments or reacts on the 2026 card.
  *
- * Set either of these in Netlify (both are secrets, never in the repo):
- *   DISCORD_BOT_TOKEN + DISCORD_CHANNEL_ID → posts as our existing bot
- *   DISCORD_WEBHOOK_URL                    → posts through a channel webhook
- * With neither set, nothing is sent.
+ * Set DISCORD_WEBHOOK_URL in Netlify to a webhook from the channel's
+ * Integrations settings (it's a secret: never in the repo). Posts as Spuddy.
+ * Without it, nothing is sent.
  *
  * A failed or slow Discord never breaks the visitor's comment or react.
  */
@@ -30,15 +29,7 @@ const quote = (s: string) =>
     .join('\n')
 
 export async function notify(content: string) {
-  const token = process.env.DISCORD_BOT_TOKEN
-  const channel = process.env.DISCORD_CHANNEL_ID
-  const webhook = process.env.DISCORD_WEBHOOK_URL
-  const [url, auth] =
-    token && channel
-      ? [`https://discord.com/api/v10/channels/${channel}/messages`, `Bot ${token}`]
-      : webhook
-        ? [webhook, null]
-        : [null, null]
+  const url = process.env.DISCORD_WEBHOOK_URL
   if (!url) return
 
   // Label anything that isn't the live site, so preview testing is obvious
@@ -48,8 +39,8 @@ export async function notify(content: string) {
   try {
     const res = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...(auth ? { Authorization: auth } : {}) },
-      body: JSON.stringify({ content: text.slice(0, 2000), allowed_mentions: { parse: [] } }),
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: 'Spuddy', content: text.slice(0, 2000), allowed_mentions: { parse: [] } }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     })
     if (!res.ok) console.error('discord notify', res.status, await res.text().catch(() => ''))
