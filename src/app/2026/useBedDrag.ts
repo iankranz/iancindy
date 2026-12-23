@@ -7,7 +7,7 @@ import { useLayout, type Layout } from './useLayout'
 /**
  * Drag things around on the bed. Everyone shares one arrangement: moves are
  * sent to /api/moves, and we poll every few seconds so things other people
- * move glide over to their new spots. "Make the bed" tidies it for everyone.
+ * move glide over to their new spots. "Tidy up" resets it for everyone.
  *
  * The layout editor (/2026#layout) is the exception: its moves stay on this
  * device, in localStorage, so drafting a layout never touches the shared bed.
