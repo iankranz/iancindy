@@ -55,7 +55,7 @@ export const CHAPTERS: Chapter[] = [
     title: 'Ski season',
     label: 'skiing',
     when: null,
-    caption: 'We did some light skiing this year on a small slope in Wisconsin and at Hunter Mountain in NY. Cindy also took a trip to Whistler and Killington, VT.',
+    caption: 'We did some light skiing this year on a small slope in Wisconsin and at Hunter Mountain in NY. Cindy also got some runs in at Whistler and Killington, VT.',
     photos: [
       { src: `${PH}/ski/05.webp`, alt: 'The whole ski crew under snowy trees on a bluebird day' },
       { src: `${PH}/ski/01.webp`, alt: 'Cindy and friends on skis above the clouds' },
@@ -77,7 +77,7 @@ export const CHAPTERS: Chapter[] = [
     title: 'Iceland',
     label: 'Iceland',
     when: 'April',
-    caption: 'We took a trip with our friends Annie and Zac to see volcanoes, black sand beaches, lagoons, glaciers, the Northern Lights, puffins, and more! Ask us about our ferry trip from hell.',
+    caption: 'We explored Iceland with our friends Annie and Zac: volcanoes, black sand beaches, lagoons, glaciers, the Northern Lights, puffins, and more! Ask us about our ferry trip from hell.',
     photos: [
       { src: `${PH}/iceland/02.webp`, alt: 'Ian and Cindy in front of the Gerðuberg basalt columns' },
       { src: `${PH}/iceland/03.webp`, alt: 'Ian and Cindy at Búðir black church' },
@@ -100,7 +100,7 @@ export const CHAPTERS: Chapter[] = [
     title: 'We’re engaged!!',
     label: 'engaged!!',
     when: null,
-    caption: 'We got engaged this year (in Iceland)! Cindy did a great job designing the ring; Ian executed a great surprise.',
+    caption: 'We got engaged (in Iceland)! Cindy did a great job designing the ring; Ian executed a great surprise.',
     photos: [
       { src: `${PH}/engagement/02.webp`, alt: 'Cindy shows off the ring in Iceland' },
       { src: `${PH}/engagement/03.webp`, alt: 'A champagne toast at home' },
@@ -122,7 +122,7 @@ export const CHAPTERS: Chapter[] = [
     title: 'Kilimanjaro',
     label: 'Kilimanjaro',
     when: 'October',
-    caption: 'Cindy climbed Kilimanjaro with a group of friends (in honor of Christina and Philip’s engagement). Bucket list moment!!',
+    caption: 'Cindy climbed Kilimanjaro with a group of friends (in honor of Christina and Philip’s engagement and upcoming marriage). Bucket list moment!!',
     photos: [
       { src: `${PH}/kilimanjaro/03.webp`, alt: 'The group at the Uhuru Peak sign' },
       { src: `${PH}/kilimanjaro/02.webp`, alt: 'Cindy above the clouds at sunrise' },
@@ -272,7 +272,7 @@ export const CHAPTERS: Chapter[] = [
     title: 'Japan',
     label: 'Japan',
     when: null,
-    caption: 'We went with our friends Nikhil and Deal to Japan. It was our first time there!! Delicious food, good company, and amazing culture.',
+    caption: 'We went to Japan with Nikhil and Deal. It was our first time there!! Delicious food, good company, and amazing culture.',
     photos: [
       { src: `${PH}/japan/04.webp`, alt: 'Selfie in the torii tunnel at Fushimi Inari' },
       { src: `${PH}/japan/05.webp`, alt: 'At the Fushimi Inari gate' },

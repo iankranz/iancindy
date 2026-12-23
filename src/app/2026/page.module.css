@@ -22,7 +22,7 @@
   user-select: none;
   -webkit-user-select: none;
   color: var(--ink);
-  font-family: var(--font-inter), system-ui, sans-serif;
+  font-family: var(--font-anybody), system-ui, sans-serif;
 }
 
 /* ---------- Canvas ----------
@@ -362,7 +362,7 @@ button.item:focus-visible {
   border-radius: 20px 20px 0 0;
   background: #fff;
   color: var(--ink);
-  font-family: var(--font-inter), system-ui, sans-serif;
+  font-family: var(--font-anybody), system-ui, sans-serif;
   box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.25);
   overscroll-behavior: contain;
 }
@@ -923,7 +923,7 @@ button.item:focus-visible {
   border-radius: 22px;
   background: none;
   color: var(--ink);
-  font: 700 18px var(--font-inter), system-ui, sans-serif;
+  font: 700 18px var(--font-anybody), system-ui, sans-serif;
   cursor: pointer;
 }
 
@@ -987,7 +987,7 @@ button.item:focus-visible {
   background: #fff;
   box-shadow: 0 6px 22px rgba(0, 0, 0, 0.22);
   color: var(--ink);
-  font: 600 20px var(--font-inter), system-ui, sans-serif;
+  font: 600 20px var(--font-anybody), system-ui, sans-serif;
   cursor: pointer;
   pointer-events: auto;
   -webkit-tap-highlight-color: transparent;
@@ -1180,7 +1180,7 @@ button.item:focus-visible {
   border-radius: 28px;
   background: var(--red);
   color: #fff;
-  font: 800 19px var(--font-inter), system-ui, sans-serif;
+  font: 800 19px var(--font-anybody), system-ui, sans-serif;
   cursor: pointer;
 }
 
@@ -1271,7 +1271,7 @@ button.item:focus-visible {
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.92);
   color: var(--ink);
-  font: 700 22px var(--font-inter), system-ui, sans-serif;
+  font: 700 22px var(--font-anybody), system-ui, sans-serif;
   cursor: pointer;
 }
 
@@ -1304,7 +1304,7 @@ button.item:focus-visible {
   margin: 0;
   transform: translateX(-50%);
   color: #fff;
-  font: 600 15px var(--font-inter), system-ui, sans-serif;
+  font: 600 15px var(--font-anybody), system-ui, sans-serif;
 }
 
 /* Wider screens have room for the arrows beside the photo */
@@ -1347,7 +1347,7 @@ button.item:focus-visible {
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.96);
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
-  font: 14px var(--font-inter), system-ui, sans-serif;
+  font: 14px var(--font-anybody), system-ui, sans-serif;
   color: var(--ink);
 }
 
@@ -1400,7 +1400,7 @@ button.item:focus-visible {
   border: 0;
   background: #fff;
   color: var(--ink);
-  font: 600 13px var(--font-inter), system-ui, sans-serif;
+  font: 600 13px var(--font-anybody), system-ui, sans-serif;
   cursor: pointer;
 }
 
@@ -1442,7 +1442,7 @@ button.item:focus-visible {
   border: 1.5px solid var(--ink);
   background: #fff;
   color: var(--ink);
-  font: 600 14px var(--font-inter), system-ui, sans-serif;
+  font: 600 14px var(--font-anybody), system-ui, sans-serif;
   cursor: pointer;
 }
 
@@ -1511,7 +1511,7 @@ button.item:focus-visible {
   border-radius: 50%;
   background: var(--ink);
   color: #fff;
-  font: 700 15px/24px var(--font-inter), system-ui, sans-serif;
+  font: 700 15px/24px var(--font-anybody), system-ui, sans-serif;
   cursor: pointer;
 }
 
@@ -1830,4 +1830,303 @@ button.item:focus-visible {
 
 .canvas[data-layout='narrow'] .wire path {
   stroke-width: 1.1px;
+}
+
+/* ---------- Dark mode (mockup) ----------
+   "Lights out": the duvet goes midnight navy and the string lights glow.
+   On when the device is in dark mode; ?theme=dark / ?theme=light forces
+   one (see the script in page.tsx, which sets html[data-theme]). */
+
+:global(html[data-theme='dark']) .page {
+  --red: #bd0614;
+  --ink: #ece7de;
+  --sheet: #11141c;
+  --grid: #1e2330;
+  --panel: #1b1f29;
+  --line: #333a4a;
+  --muted: #a29d94;
+  color-scheme: dark;
+}
+
+/* The heading: a touch of glow, like it's lit by the strand */
+:global(html[data-theme='dark']) .year {
+  filter: drop-shadow(0 0 18px rgba(189, 6, 20, 0.35));
+}
+
+:global(html[data-theme='dark']) .label {
+  background: rgba(17, 20, 28, 0.85);
+}
+
+:global(html[data-theme='dark']) .item[data-lifted] .cutout {
+  filter: drop-shadow(0 18px 16px rgba(0, 0, 0, 0.6));
+}
+
+/* String lights: lighter wire so it reads on navy, and much bigger glows */
+:global(html[data-theme='dark']) .wire path {
+  stroke: #3f6b48;
+  filter: drop-shadow(0 1.5px 1px rgba(0, 0, 0, 0.6));
+}
+
+:global(html[data-theme='dark']) .wire circle {
+  fill: #3f6b48;
+}
+
+:global(html[data-theme='dark']) .socket {
+  background: linear-gradient(90deg, #22402b, #4a7a54 45%, #22402b);
+}
+
+:global(html[data-theme='dark']) .bulb {
+  filter: none;
+}
+
+:global(html[data-theme='dark']) .glass {
+  opacity: 0.6;
+}
+
+:global(html[data-theme='dark']) .bulb[data-on] .glass {
+  opacity: 1;
+  box-shadow:
+    0 0 calc(var(--w) * 0.6) calc(var(--w) * 0.2) color-mix(in srgb, var(--c) 85%, transparent),
+    0 0 calc(var(--w) * 2.2) calc(var(--w) * 0.8) color-mix(in srgb, var(--c) 40%, transparent),
+    0 0 calc(var(--w) * 5) calc(var(--w) * 1.6) color-mix(in srgb, var(--c) 16%, transparent);
+}
+
+/* Keys: warm charcoal instead of warm gray */
+:global(html[data-theme='dark']) .action {
+  /* On navy a dark shadow vanishes, so the key's edge is lighter than the
+     room: a lit rim along the bottom plus a soft top highlight */
+  --key-edge: #4b5160;
+  border-color: #5e6574;
+  background: #2a2e38;
+  color: #e4ddd1;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 3px 0 var(--key-edge),
+    0 7px 16px rgba(0, 0, 0, 0.7);
+}
+
+:global(html[data-theme='dark']) .action:active {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 1px 0 var(--key-edge),
+    0 3px 8px rgba(0, 0, 0, 0.7);
+}
+
+@media (hover: hover) {
+  :global(html[data-theme='dark']) .action:hover {
+    background: #323743;
+  }
+}
+
+/* The sign-off keeps its sheet-coloured outline (now navy) */
+:global(html[data-theme='dark']) .love {
+  color: #cfc7ba;
+}
+
+/* Chapter sheet and its parts */
+:global(html[data-theme='dark']) .sheet,
+:global(html[data-theme='dark']) .sheetNav button,
+:global(html[data-theme='dark']) .picker,
+:global(html[data-theme='dark']) .react,
+:global(html[data-theme='dark']) .commentForm input,
+:global(html[data-theme='dark']) .commentForm textarea {
+  background: var(--panel);
+  color: var(--ink);
+}
+
+:global(html[data-theme='dark']) .sheet::backdrop,
+:global(html[data-theme='dark']) .cardSheet::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+:global(html[data-theme='dark']) .react,
+:global(html[data-theme='dark']) .picker,
+:global(html[data-theme='dark']) .pickerType input,
+:global(html[data-theme='dark']) .commentForm input,
+:global(html[data-theme='dark']) .commentForm textarea {
+  border-color: var(--line);
+}
+
+:global(html[data-theme='dark']) .pickerType input {
+  background: var(--sheet);
+  color: var(--ink);
+}
+
+:global(html[data-theme='dark']) .react[aria-pressed='true'] {
+  background: #331d20;
+}
+
+:global(html[data-theme='dark']) .pickerGrid button:hover,
+:global(html[data-theme='dark']) .pickerGrid button:focus-visible {
+  background: #282d3a;
+}
+
+:global(html[data-theme='dark']) .comments {
+  border-top-color: var(--line);
+}
+
+:global(html[data-theme='dark']) .when,
+:global(html[data-theme='dark']) .reactPlus,
+:global(html[data-theme='dark']) .reactNote,
+:global(html[data-theme='dark']) .commentHead span,
+:global(html[data-theme='dark']) .commentDelete {
+  color: var(--muted);
+}
+
+:global(html[data-theme='dark']) .tidbit {
+  background: #272317;
+  border-color: #5a4e28;
+}
+
+:global(html[data-theme='dark']) .grabber,
+:global(html[data-theme='dark']) .dotOn::after {
+  background: #4a5060;
+}
+
+/* Photo groups keep a white polaroid edge, dimmed so it doesn't glare */
+:global(html[data-theme='dark']) .slideGroup {
+  background: #e8e4dc;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+:global(html[data-theme='dark']) .lightboxNav {
+  background: rgba(27, 31, 41, 0.92);
+  color: var(--ink);
+}
+
+/* Front door: stays dark behind the flipbook; the welcome box goes navy */
+:global(html[data-theme='dark']) .door {
+  background: #08090d;
+}
+
+:global(html[data-theme='dark']) .doorPanel {
+  background: var(--panel);
+  color: var(--ink);
+}
+
+:global(html[data-theme='dark']) .doorButton:focus-visible {
+  box-shadow: 0 0 0 6px #08090d;
+}
+
+/* A faint moonlit rim so dark objects (Rascal, the gloves) don't sink into the navy */
+:global(html[data-theme='dark']) .cutout {
+  filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.35)) drop-shadow(0 0 10px rgba(180, 200, 255, 0.08));
+}
+
+/* ---------- Light switch ----------
+   A cream wall plate, top-right. Lever up = lights on, down = lights out. */
+
+.lightSwitch {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  z-index: 1200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  width: 40px;
+  height: 64px;
+  padding: 6px 0;
+  border: 1px solid #d9d2c5;
+  border-radius: 7px;
+  background: linear-gradient(160deg, #fffdf8, #efe9de);
+  box-shadow:
+    0 2px 0 #d3cbbd,
+    0 6px 14px rgba(51, 38, 26, 0.16);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+}
+
+.lightSwitch:focus-visible {
+  outline: 3px solid #1d4fd8;
+  outline-offset: 3px;
+}
+
+.switchScrew {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background:
+    linear-gradient(45deg, transparent 42%, rgba(0, 0, 0, 0.35) 42% 58%, transparent 58%),
+    #ddd5c7;
+  box-shadow: inset 0 0.5px 1px rgba(0, 0, 0, 0.25);
+}
+
+.switchSlot {
+  position: relative;
+  width: 12px;
+  height: 24px;
+  border-radius: 3px;
+  background: #d8d0c2;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+/* The toggle: sticks up out of the slot, flips down with a little snap */
+.switchLever {
+  position: absolute;
+  left: 1px;
+  right: 1px;
+  top: -3px;
+  height: 16px;
+  border-radius: 3px 3px 2px 2px;
+  background: linear-gradient(180deg, #fffefb, #e6dfd2);
+  box-shadow:
+    0 2px 0 #c9c0b0,
+    0 3px 4px rgba(0, 0, 0, 0.2);
+  transition: top 140ms cubic-bezier(0.5, 1.6, 0.5, 1), border-radius 140ms ease, box-shadow 140ms ease;
+}
+
+.lightSwitch[data-off] .switchLever {
+  top: 11px;
+  border-radius: 2px 2px 3px 3px;
+  box-shadow:
+    0 -2px 0 #c9c0b0,
+    0 -1px 3px rgba(0, 0, 0, 0.2);
+}
+
+@media (hover: hover) {
+  .lightSwitch:hover {
+    box-shadow:
+      0 2px 0 #d3cbbd,
+      0 8px 18px rgba(51, 38, 26, 0.22);
+  }
+}
+
+/* Lights out: the plate stays cream but sits in shadow, with the faint
+   glow-in-the-dark ring old switches have, so it's easy to find */
+:global(html[data-theme='dark']) .lightSwitch {
+  border-color: #6d675d;
+  background: linear-gradient(160deg, #a9a295, #8c8679);
+  box-shadow:
+    0 2px 0 #4d4840,
+    0 0 0 3px rgba(190, 255, 170, 0.18),
+    0 0 16px rgba(190, 255, 170, 0.22);
+}
+
+:global(html[data-theme='dark']) .switchSlot {
+  background: #777165;
+}
+
+:global(html[data-theme='dark']) .switchLever {
+  background: linear-gradient(180deg, #b3ac9f, #8f897c);
+}
+
+:global(html[data-theme='dark']) .switchScrew {
+  background:
+    linear-gradient(45deg, transparent 42%, rgba(0, 0, 0, 0.4) 42% 58%, transparent 58%),
+    #8f897c;
+}
+
+/* The layout editor's fake phone: keep the switch inside the frame */
+.page[data-frame] .lightSwitch {
+  position: absolute;
+}
+
+/* Flipping the switch fades the whole room instead of snapping */
+:global(html[data-theme-fade]) .page,
+:global(html[data-theme-fade]) .page * {
+  transition-property: background-color, color, border-color, fill, box-shadow;
+  transition-duration: 350ms;
 }
