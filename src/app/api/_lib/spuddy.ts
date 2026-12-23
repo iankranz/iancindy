@@ -39,9 +39,9 @@ async function send(name: string, message: string) {
   }
 }
 
-// New activity in 2026: “so cute!!” –Aunt Jo
-export const tellSpuddyComment = (name: string, text: string) =>
-  send(tame(name, 60), `“${tame(text, 300)}” –${tame(name, 60)}`)
+// New activity in 2026: “so cute!!” –Aunt Jo on Coby
+export const tellSpuddyComment = (chapter: string, name: string, text: string) =>
+  send(tame(name, 60), `“${tame(text, 300)}” –${tame(name, 60)} on ${titleOf(chapter)}`)
 
 // New activity in 2026: ⭐ react on Coby (3 now)
 export const tellSpuddyReact = (chapter: string, emoji: string, count: number) =>
