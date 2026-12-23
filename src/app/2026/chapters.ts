@@ -69,7 +69,7 @@ export const CHAPTERS: Chapter[] = [
       aspect: 248 / 380,
       alt: 'A lift ticket on a wire wicket',
       narrow: { x: 82.2, y: -102.4, w: 20, r: 14 },
-      wide: { x: 13.7, y: 19.2, w: 9.5, r: 24 },
+      wide: { x: 6.1, y: 17.4, w: 9.5, r: 24 },
     },
   },
   {
@@ -92,7 +92,7 @@ export const CHAPTERS: Chapter[] = [
       aspect: 283 / 380,
       alt: 'Rick Steves Iceland guidebook',
       narrow: { x: -25, y: -67, w: 31, r: 12 },
-      wide: { x: 19.7, y: -3.7, w: 13, r: -8 },
+      wide: { x: 13.6, y: -4.1, w: 13, r: -8 },
     },
   },
   {
@@ -114,7 +114,7 @@ export const CHAPTERS: Chapter[] = [
       aspect: 273 / 380,
       alt: 'The engagement ring in its open linen box',
       narrow: { x: 27, y: -11.2, w: 24, r: 6 },
-      wide: { x: 39.5, y: -14.6, w: 12, r: 6 },
+      wide: { x: 21, y: -12.3, w: 12, r: 6 },
     },
   },
   {
@@ -177,7 +177,7 @@ export const CHAPTERS: Chapter[] = [
       src: `${OBJ}/field-day.webp`,
       aspect: 570 / 526,
       alt: 'An orange Ultra-Star frisbee and a Clincher softball',
-      narrow: { x: -1.1, y: 28.2, w: 44, r: 6 },
+      narrow: { x: 45.6, y: 33.4, w: 40, r: 6 },
       wide: { x: -7.5, y: -1.7, w: 20.4, r: 6 },
     },
   },
@@ -197,7 +197,7 @@ export const CHAPTERS: Chapter[] = [
       aspect: 656 / 168,
       alt: 'A pair of hickory drumsticks',
       narrow: { x: 25.5, y: 90.7, w: 52, r: -2 },
-      wide: { x: 70, y: 28.2, w: 23.5, r: -14 },
+      wide: { x: 68.6, y: 18, w: 23.5, r: -14 },
     },
   },
   {
@@ -241,7 +241,7 @@ export const CHAPTERS: Chapter[] = [
       aspect: 387 / 500,
       alt: 'A softball bat and two gloves',
       narrow: { x: -49.6, y: -28.3, w: 44, r: -19 },
-      wide: { x: 27.9, y: 8.5, w: 21, r: -31 },
+      wide: { x: 22.5, y: 24.2, w: 21, r: -31 },
     },
   },
   {
@@ -264,7 +264,7 @@ export const CHAPTERS: Chapter[] = [
       aspect: 335 / 392,
       alt: 'A Juan Soto trading card bobblehead',
       narrow: { x: 11.1, y: -94.1, w: 31, r: -24 },
-      wide: { x: 47.3, y: 11, w: 14, r: -9 },
+      wide: { x: 34.5, y: 23.2, w: 14, r: -9 },
     },
   },
   {
@@ -287,7 +287,7 @@ export const CHAPTERS: Chapter[] = [
       aspect: 355 / 408,
       alt: 'Moon Japan guidebook',
       narrow: { x: -15.6, y: -14.3, w: 34, r: -12 },
-      wide: { x: 63.5, y: 8.7, w: 14, r: -15 },
+      wide: { x: 51.5, y: 10.9, w: 14, r: -15 },
     },
   },
   {
@@ -349,10 +349,10 @@ export const CHAPTERS: Chapter[] = [
     photoSlots: 0,
     object: {
       src: `${OBJ}/rascal.webp`,
-      aspect: 1100 / 583,
+      aspect: 1100 / 610,
       alt: 'Rascal curled up asleep with angel wings and a halo',
-      narrow: { x: 40.4, y: 39.8, w: 42.5, r: -4 },
-      wide: { x: 91.7, y: 3.3, w: 19.5, r: -4 },
+      narrow: { x: -1.8, y: 32.5, w: 42.5, r: -4 },
+      wide: { x: 33.8, y: 0.1, w: 21.5, r: -4 },
     },
   },
   {
@@ -381,7 +381,7 @@ export const CHAPTERS: Chapter[] = [
       aspect: 620 / 540,
       alt: 'A loose pile of snapshots',
       narrow: { x: 102.2, y: -2.5, w: 42, r: 4 },
-      wide: { x: 42.3, y: 36.6, w: 23, r: 4 },
+      wide: { x: 52, y: 28.3, w: 23, r: 4 },
     },
   },
 ]
