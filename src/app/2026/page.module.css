@@ -199,9 +199,10 @@ button.item:focus-visible {
   border-radius: 999px;
 }
 
-/* Bottom-right corner: the sign-off card, plus Re-center / Make the bed in
-   one card. Phones stack that card above the sign-off; big screens float it
-   bottom-center, side by side. The card and each button animate in and out. */
+/* Bottom-right corner: the handwritten sign-off, plus Re-center / Make the bed
+   as warm-gray keys (Cindy's style H). Phones stack the keys above the
+   sign-off; big screens float them bottom-center, side by side. The group and
+   each key animate in and out. */
 .corner {
   position: fixed;
   right: max(16px, env(safe-area-inset-right));
@@ -209,8 +210,8 @@ button.item:focus-visible {
   z-index: 1200;
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  gap: 10px;
+  align-items: flex-end;
+  gap: 6px;
   pointer-events: none;
 }
 
@@ -218,10 +219,7 @@ button.item:focus-visible {
   pointer-events: auto;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
-  background: #fff;
-  border: 1px solid var(--ink);
-  border-radius: 18px;
+  align-items: stretch;
   transform-origin: bottom center;
   transition:
     opacity 220ms ease,
@@ -240,7 +238,9 @@ button.item:focus-visible {
     visibility 0s 220ms;
 }
 
-/* Each button folds open or shut (rows on phones, columns on big screens) */
+/* Each key folds open or shut (rows on phones, columns on big screens). The
+   key overflows its folding slot, so the slot clips it loosely enough to keep
+   the key's edge and shadow; a folded key is transparent anyway. */
 .slot {
   display: grid;
   grid-template-rows: 1fr;
@@ -259,41 +259,52 @@ button.item:focus-visible {
 .slotInner {
   min-height: 0;
   min-width: 0;
-  overflow: hidden;
+  clip-path: inset(-12px -24px -28px -24px);
 }
 
 .action {
+  --key-edge: #cfc8bd;
   display: block;
   width: 100%;
   min-height: 44px;
-  padding: 0 16px;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  font: 600 13px var(--font-inter), system-ui, sans-serif;
+  margin: 4px 0;
+  padding: 0 20px;
+  border: 1.5px solid #b9b2a8;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow:
+    0 3px 0 var(--key-edge),
+    0 6px 16px rgba(51, 38, 26, 0.1);
+  color: #4a4540;
+  font: 800 13px var(--font-anybody), system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 90ms ease,
+    box-shadow 90ms ease,
+    background-color 120ms ease;
 }
 
-/* The hairline between the two, only while both are showing */
-.slot:not([data-hidden]) + .slot:not([data-hidden]) .action {
-  border-top: 1px solid var(--ink);
-}
-
+/* Pressed: the key goes down onto its edge */
 .action:active {
-  background: #f2f2f2;
+  transform: translateY(2px);
+  box-shadow:
+    0 1px 0 var(--key-edge),
+    0 3px 8px rgba(51, 38, 26, 0.1);
 }
 
 @media (hover: hover) {
   .action:hover {
-    background: #f2f2f2;
+    background: #fbfaf7;
   }
 }
 
 .action:focus-visible {
   outline: 3px solid #1d4fd8;
-  outline-offset: -3px;
+  outline-offset: 3px;
 }
 
 /* Big screens: bottom-center, side by side, away from the sign-off */
@@ -304,7 +315,7 @@ button.item:focus-visible {
     bottom: max(14px, env(safe-area-inset-bottom));
     translate: -50% 0;
     flex-direction: row;
-    border-radius: 22px;
+    align-items: flex-end;
   }
 
   .slot {
@@ -318,20 +329,15 @@ button.item:focus-visible {
   }
 
   .action {
-    padding: 0 18px;
-    font-size: 14px;
-  }
-
-  .slot:not([data-hidden]) + .slot:not([data-hidden]) .action {
-    border-top: 0;
-    border-left: 1px solid var(--ink);
+    margin: 0 4px 3px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .actions,
   .actions[data-hidden],
-  .slot {
+  .slot,
+  .action {
     transition: none;
   }
 }
@@ -1050,20 +1056,22 @@ button.item:focus-visible {
   }
 }
 
-/* ---------- Sign-off ---------- */
+/* ---------- Sign-off ----------
+   Plain handwriting, not a control. A faint sheet-coloured glow keeps it
+   readable when an object slides under it. */
 
 .love {
   margin: 0;
-  padding: 10px 16px;
+  padding: 0 2px;
   font-family: var(--font-hand), cursive;
   font-size: 20px;
   line-height: 1.35;
-  text-align: center;
   white-space: nowrap;
-  background: #fff;
-  border: 2px solid #c4c4c4;
-  border-radius: 18px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+  color: #57514b;
+  text-shadow:
+    0 0 4px var(--sheet),
+    0 0 8px var(--sheet),
+    0 0 12px var(--sheet);
 }
 
 /* ---------- Front door ----------
