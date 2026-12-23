@@ -1,11 +1,10 @@
 import type { Metadata, Viewport } from 'next'
-import { Anybody, Inter, Shantell_Sans } from 'next/font/google'
+import { Anybody, Shantell_Sans } from 'next/font/google'
 import DuvetRecap from './DuvetRecap'
 import FrontDoor from './FrontDoor'
 import styles from './page.module.css'
 
 const anybody = Anybody({ subsets: ['latin'], axes: ['wdth'], variable: '--font-anybody' })
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
 const shantell = Shantell_Sans({ subsets: ['latin'], variable: '--font-hand' })
 
 const PREVIEW = '/images/optimized/holiday2026/DSCF2496-1200.webp'
@@ -44,7 +43,7 @@ function StretchedWord({ word, className }: { word: string; className: string })
 
 export default function Holiday2026() {
   return (
-    <main className={`${styles.page} ${anybody.variable} ${inter.variable} ${shantell.variable}`}>
+    <main className={`${styles.page} ${anybody.variable} ${shantell.variable}`}>
       <FrontDoor />
 
       <DuvetRecap
