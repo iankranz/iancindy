@@ -335,6 +335,27 @@ export const CHAPTERS: Chapter[] = [
     },
   },
   {
+    id: 'rascal',
+    title: 'Rascal',
+    label: 'Rascal',
+    when: null,
+    caption: null,
+    photos: [
+      { src: `${PH}/rascal/01.webp`, alt: 'Rascal, a brown tabby, lounging on a fleece blanket on the couch next to a yellow banana toy' },
+      { src: `${PH}/rascal/02.webp`, alt: 'Ian cradling Rascal in the basement' },
+      { src: `${PH}/rascal/03.webp`, alt: 'Close-up of Rascal looking up from the couch' },
+      { src: `${PH}/rascal/04.webp`, alt: 'Rascal asleep, chin resting on the yellow banana toy' },
+    ],
+    photoSlots: 0,
+    object: {
+      src: `${OBJ}/rascal.webp`,
+      aspect: 1100 / 651,
+      alt: 'Rascal curled up asleep with angel wings and a halo',
+      narrow: { x: 24, y: 170, w: 70, r: -4 },
+      wide: { x: 77, y: 28, w: 32, r: -4 },
+    },
+  },
+  {
     id: 'odds-ends',
     title: 'Odds and ends',
     label: 'odds & ends',
