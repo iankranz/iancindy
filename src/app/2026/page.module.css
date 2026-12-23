@@ -1924,7 +1924,8 @@ button.item:focus-visible {
 :global(html[data-theme='dark']) .sheetNav button,
 :global(html[data-theme='dark']) .picker,
 :global(html[data-theme='dark']) .react,
-:global(html[data-theme='dark']) .commentForm input {
+:global(html[data-theme='dark']) .commentForm input,
+:global(html[data-theme='dark']) .commentForm textarea {
   background: var(--panel);
   color: var(--ink);
 }
@@ -1937,7 +1938,8 @@ button.item:focus-visible {
 :global(html[data-theme='dark']) .react,
 :global(html[data-theme='dark']) .picker,
 :global(html[data-theme='dark']) .pickerType input,
-:global(html[data-theme='dark']) .commentForm input {
+:global(html[data-theme='dark']) .commentForm input,
+:global(html[data-theme='dark']) .commentForm textarea {
   border-color: var(--line);
 }
 
@@ -1950,6 +1952,7 @@ button.item:focus-visible {
   background: #331d20;
 }
 
+:global(html[data-theme='dark']) .pickerGrid button:hover,
 :global(html[data-theme='dark']) .pickerGrid button:focus-visible {
   background: #282d3a;
 }
